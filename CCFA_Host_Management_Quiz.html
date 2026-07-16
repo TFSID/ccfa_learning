@@ -1,0 +1,719 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>CCFA — Host Management &amp; Setup Quiz</title>
+<link rel="preconnect" href="https://api.fontshare.com" crossorigin>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://api.fontshare.com/v2/css?f[]=satoshi@400,500,700,900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  /* ============ Design tokens (from CREAVOO DESIGN.md) ============ */
+  :root{
+    --primary:#00AEEF;
+    --primary-end:#660689;
+    --primary-gradient:linear-gradient(135deg,#00AEEF 0%,#660689 100%);
+    --primary-muted:rgba(0,174,239,0.08);
+    --primary-muted-hover:rgba(0,174,239,0.14);
+
+    --background:#F8FAFC;
+    --background-2:#F1F5F9;
+
+    --card:#FFFFFF;
+    --card-hover:#F8FAFC;
+    --card-border:#E2E8F0;
+    --card-border-hover:#CBD5E1;
+
+    --foreground:#0F172A;
+    --foreground-2:#334155;
+    --muted:#64748B;
+    --muted-2:#94A3B8;
+
+    --success:#10B981;
+    --warning:#F59E0B;
+    --danger:#EF4444;
+
+    --shadow-sm:0 1px 2px rgba(0,0,0,0.05);
+    --shadow-md:0 4px 16px rgba(15,23,42,0.08);
+
+    --font:'Satoshi','Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
+  }
+
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    font-family:var(--font);
+    background:var(--background);
+    color:var(--foreground);
+    -webkit-font-smoothing:antialiased;
+    line-height:1.5;
+    min-height:100vh;
+  }
+  /* soft brand backdrop */
+  body::before{
+    content:"";
+    position:fixed;inset:0;z-index:-1;pointer-events:none;
+    background:
+      radial-gradient(1000px 480px at 12% -8%, rgba(0,174,239,0.09), transparent 60%),
+      radial-gradient(900px 460px at 100% 0%, rgba(102,6,137,0.08), transparent 55%);
+  }
+
+  .wrap{max-width:820px;margin:0 auto;padding:24px 16px 72px;}
+  @media(min-width:768px){.wrap{padding:40px 24px 96px;}}
+
+  h1,h2,h3,p{margin:0;}
+  a{color:var(--primary);text-decoration:none;}
+  a:hover{text-decoration:underline;}
+
+  /* ============ Reusable pieces ============ */
+  .card{
+    background:var(--card);
+    border:1px solid var(--card-border);
+    border-radius:16px;
+    box-shadow:var(--shadow-sm);
+  }
+  .btn-primary{
+    display:inline-flex;align-items:center;justify-content:center;gap:8px;
+    background:var(--primary-gradient);
+    color:#fff;font-weight:600;font-size:14px;
+    border:none;border-radius:12px;padding:12px 22px;
+    box-shadow:0 2px 8px rgba(0,174,239,0.25);
+    cursor:pointer;transition:all .18s ease;
+    font-family:var(--font);
+  }
+  .btn-primary:hover{opacity:.92;transform:translateY(-1px);}
+  .btn-primary:active{transform:scale(.985);}
+  .btn-primary:disabled{opacity:.5;cursor:not-allowed;transform:none;}
+
+  .btn-ghost{
+    display:inline-flex;align-items:center;justify-content:center;gap:8px;
+    background:var(--card);
+    border:1.5px solid var(--card-border);
+    color:var(--foreground);
+    font-weight:600;font-size:14px;
+    border-radius:12px;padding:11px 20px;
+    box-shadow:var(--shadow-sm);cursor:pointer;
+    transition:all .18s ease;font-family:var(--font);
+  }
+  .btn-ghost:hover{border-color:var(--card-border-hover);background:var(--card-hover);}
+  .btn-ghost:active{transform:scale(.985);}
+
+  .eyebrow{
+    font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;
+    color:var(--primary);
+  }
+
+  .pill{
+    display:inline-flex;align-items:center;gap:6px;
+    font-size:11px;font-weight:700;
+    padding:5px 11px;border-radius:9999px;
+  }
+  .dot{width:6px;height:6px;border-radius:9999px;display:inline-block;}
+
+  .icon-chip{
+    width:44px;height:44px;flex:0 0 44px;border-radius:12px;
+    display:flex;align-items:center;justify-content:center;
+    background:var(--primary-gradient);color:#fff;
+    box-shadow:0 2px 8px rgba(0,174,239,0.25);
+  }
+  svg{display:block;}
+
+  /* ============ Page header ============ */
+  .page-head{display:flex;align-items:center;gap:14px;margin-bottom:22px;}
+  .page-head h1{font-size:22px;font-weight:800;letter-spacing:-.01em;color:var(--foreground);}
+  @media(min-width:768px){.page-head h1{font-size:26px;}}
+  .page-head p{font-size:14px;color:var(--muted);margin-top:2px;}
+
+  /* ============ Start screen ============ */
+  .intro{padding:22px;margin-bottom:16px;}
+  .intro p.lead{font-size:14.5px;color:var(--foreground-2);}
+  .stat-grid{
+    display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:18px;
+  }
+  .stat{
+    border:1px solid var(--card-border);border-radius:12px;padding:14px;
+    display:flex;flex-direction:column;gap:4px;background:var(--card);
+  }
+  .stat .num{font-size:24px;font-weight:800;color:var(--foreground);line-height:1;}
+  .stat .lbl{font-size:12px;color:var(--muted);}
+
+  .section-title{
+    font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;
+    color:var(--muted);margin:24px 4px 12px;
+  }
+
+  .level-grid{display:grid;grid-template-columns:1fr;gap:12px;}
+  @media(min-width:560px){.level-grid{grid-template-columns:repeat(2,1fr);}}
+  .level-card{
+    text-align:left;cursor:pointer;
+    background:var(--card);border:1.5px solid var(--card-border);border-radius:16px;
+    padding:16px 18px;display:flex;align-items:center;gap:14px;
+    transition:all .18s ease;font-family:var(--font);
+  }
+  .level-card:hover{border-color:var(--card-border-hover);transform:translateY(-2px);box-shadow:var(--shadow-md);}
+  .level-card.sel{border-color:var(--primary);box-shadow:0 0 0 3px rgba(0,174,239,0.12);}
+  .level-card .lc-ico{
+    width:40px;height:40px;flex:0 0 40px;border-radius:12px;
+    display:flex;align-items:center;justify-content:center;
+  }
+  .level-card .lc-title{font-size:15px;font-weight:700;color:var(--foreground);}
+  .level-card .lc-sub{font-size:12.5px;color:var(--muted);margin-top:1px;}
+  .level-card .lc-count{margin-left:auto;font-size:13px;font-weight:700;color:var(--muted-2);}
+
+  .opts{display:flex;flex-direction:column;gap:2px;margin-top:8px;}
+  .opt-row{
+    display:flex;align-items:center;justify-content:space-between;gap:12px;
+    padding:12px 4px;
+  }
+  .opt-row .ot{font-size:14px;font-weight:600;color:var(--foreground);}
+  .opt-row .os{font-size:12.5px;color:var(--muted);}
+  /* toggle */
+  .switch{position:relative;width:44px;height:26px;flex:0 0 44px;cursor:pointer;}
+  .switch input{opacity:0;width:0;height:0;}
+  .slider{
+    position:absolute;inset:0;border-radius:9999px;background:var(--card-border);
+    transition:.2s;
+  }
+  .slider::before{
+    content:"";position:absolute;height:20px;width:20px;left:3px;top:3px;
+    background:#fff;border-radius:9999px;transition:.2s;box-shadow:var(--shadow-sm);
+  }
+  .switch input:checked + .slider{background:var(--primary);}
+  .switch input:checked + .slider::before{transform:translateX(18px);}
+
+  .start-bar{margin-top:26px;display:flex;justify-content:flex-end;}
+  .start-bar .btn-primary{width:100%;padding:15px;font-size:15px;}
+  @media(min-width:560px){.start-bar .btn-primary{width:auto;min-width:220px;}}
+
+  /* ============ Quiz screen ============ */
+  .quiz-top{display:flex;align-items:center;gap:10px;margin-bottom:14px;flex-wrap:wrap;}
+  .quiz-top .counter{font-size:13px;font-weight:700;color:var(--foreground-2);}
+  .quiz-top .spacer{flex:1;}
+  .quiz-top .score-pill{
+    font-size:12px;font-weight:700;padding:5px 11px;border-radius:9999px;
+    background:var(--primary-muted);color:var(--primary);
+  }
+  .linkbtn{
+    background:none;border:none;cursor:pointer;font-family:var(--font);
+    font-size:13px;font-weight:600;color:var(--muted);
+    display:inline-flex;align-items:center;gap:5px;padding:5px 6px;border-radius:8px;
+  }
+  .linkbtn:hover{color:var(--foreground);background:var(--card-hover);}
+
+  .progress{height:8px;border-radius:9999px;background:var(--background-2);overflow:hidden;margin-bottom:22px;border:1px solid var(--card-border);}
+  .progress > span{display:block;height:100%;border-radius:9999px;background:var(--primary-gradient);transition:width .35s ease;}
+
+  .q-card{padding:22px;}
+  .q-meta{display:flex;align-items:center;gap:8px;margin-bottom:12px;flex-wrap:wrap;}
+  .q-text{font-size:18px;font-weight:700;letter-spacing:-.01em;color:var(--foreground);line-height:1.4;}
+  @media(min-width:768px){.q-text{font-size:19px;}}
+
+  .choices{display:flex;flex-direction:column;gap:10px;margin-top:18px;}
+  .choice{
+    display:flex;align-items:flex-start;gap:12px;text-align:left;width:100%;
+    background:var(--card);border:1.5px solid var(--card-border);border-radius:12px;
+    padding:13px 14px;cursor:pointer;transition:all .15s ease;font-family:var(--font);
+    color:var(--foreground);
+  }
+  .choice:hover:not(.locked){border-color:var(--primary);background:var(--primary-muted);}
+  .choice.locked{cursor:default;}
+  .choice .letter{
+    width:26px;height:26px;flex:0 0 26px;border-radius:8px;
+    display:flex;align-items:center;justify-content:center;
+    font-size:13px;font-weight:800;
+    background:var(--background-2);color:var(--muted);border:1px solid var(--card-border);
+    transition:all .15s ease;
+  }
+  .choice .ctext{font-size:14.5px;line-height:1.45;padding-top:2px;}
+  .choice .cmark{margin-left:auto;flex:0 0 auto;padding-top:2px;opacity:0;transition:opacity .15s;}
+
+  .choice.correct{border-color:var(--success);background:rgba(16,185,129,0.08);}
+  .choice.correct .letter{background:var(--success);color:#fff;border-color:var(--success);}
+  .choice.correct .cmark{opacity:1;color:var(--success);}
+  .choice.wrong{border-color:var(--danger);background:rgba(239,68,68,0.07);}
+  .choice.wrong .letter{background:var(--danger);color:#fff;border-color:var(--danger);}
+  .choice.wrong .cmark{opacity:1;color:var(--danger);}
+  .choice.sel:not(.correct):not(.wrong){border-color:var(--primary);background:var(--primary-muted);}
+  .choice.sel:not(.correct):not(.wrong) .letter{background:var(--primary);color:#fff;border-color:var(--primary);}
+
+  .q-actions{display:flex;align-items:center;gap:10px;margin-top:18px;flex-wrap:wrap;}
+  .q-actions .spacer{flex:1;}
+
+  .hint-box{
+    margin-top:14px;border:1px dashed var(--warning);border-radius:12px;padding:12px 14px;
+    background:rgba(245,158,11,0.07);display:flex;gap:10px;align-items:flex-start;
+    font-size:13.5px;color:var(--foreground-2);
+  }
+  .hint-box .hi{color:var(--warning);flex:0 0 auto;margin-top:1px;}
+
+  .explain{
+    margin-top:16px;border-radius:12px;border:1px solid var(--card-border);
+    background:var(--background-2);padding:14px 16px;
+  }
+  .explain .ex-head{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:8px;}
+  .explain .ex-body{font-size:14px;color:var(--foreground-2);line-height:1.55;}
+  .explain .verdict{font-weight:700;}
+  .sources{margin-top:12px;border-top:1px solid var(--card-border);padding-top:10px;}
+  .sources .st{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted-2);margin-bottom:6px;}
+  .src-item{font-size:12.5px;color:var(--muted);line-height:1.5;display:flex;gap:7px;}
+  .src-item .sidx{color:var(--primary);font-weight:700;flex:0 0 auto;}
+
+  /* ============ Result screen ============ */
+  .result-hero{padding:30px 24px;text-align:center;margin-bottom:16px;position:relative;overflow:hidden;}
+  .result-hero .ring{
+    width:132px;height:132px;margin:0 auto 16px;border-radius:9999px;
+    display:flex;align-items:center;justify-content:center;position:relative;
+  }
+  .result-hero .ring .inner{
+    width:104px;height:104px;border-radius:9999px;background:var(--card);
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+  }
+  .result-hero .pct{font-size:32px;font-weight:800;line-height:1;color:var(--foreground);}
+  .result-hero .pctsub{font-size:11px;color:var(--muted);margin-top:3px;font-weight:600;}
+  .result-hero h2{font-size:21px;font-weight:800;margin-bottom:6px;}
+  .result-hero .rmsg{font-size:14px;color:var(--muted);max-width:440px;margin:0 auto;}
+
+  .breakdown{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:16px;}
+  .bd{border:1px solid var(--card-border);border-radius:12px;padding:14px;text-align:center;background:var(--card);}
+  .bd .bnum{font-size:20px;font-weight:800;}
+  .bd .blbl{font-size:12px;color:var(--muted);margin-top:2px;}
+
+  .review-head{font-size:13px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:22px 4px 12px;}
+  .rev{padding:16px 18px;margin-bottom:10px;}
+  .rev .rq{font-size:14.5px;font-weight:700;color:var(--foreground);line-height:1.45;display:flex;gap:10px;}
+  .rev .rq .rico{flex:0 0 auto;margin-top:1px;}
+  .rev .rline{font-size:13px;margin-top:8px;display:flex;gap:8px;align-items:baseline;}
+  .rev .rline .rk{color:var(--muted);flex:0 0 96px;font-weight:600;}
+  .rev .rline .rv{color:var(--foreground-2);}
+  .rev .rline .rv.ok{color:var(--success);font-weight:700;}
+  .rev .rline .rv.no{color:var(--danger);font-weight:700;}
+  .rev .rex{font-size:13px;color:var(--muted);line-height:1.5;margin-top:10px;padding-top:10px;border-top:1px solid var(--card-border);}
+
+  .result-actions{display:flex;gap:12px;margin-top:22px;flex-wrap:wrap;}
+  .result-actions .btn-primary,.result-actions .btn-ghost{flex:1;min-width:150px;padding:14px;}
+
+  /* ============ Animations ============ */
+  @keyframes fadeUp{from{opacity:0;transform:translateY(10px);}to{opacity:1;transform:none;}}
+  .anim-up{animation:fadeUp .34s cubic-bezier(.22,.61,.36,1) both;}
+  .stagger > *{animation:fadeUp .34s cubic-bezier(.22,.61,.36,1) both;}
+  .stagger > *:nth-child(1){animation-delay:.03s;}
+  .stagger > *:nth-child(2){animation-delay:.07s;}
+  .stagger > *:nth-child(3){animation-delay:.11s;}
+  .stagger > *:nth-child(4){animation-delay:.15s;}
+  @media(prefers-reduced-motion:reduce){
+    *{animation:none!important;transition:none!important;}
+  }
+
+  .footnote{text-align:center;font-size:12px;color:var(--muted-2);margin-top:34px;}
+  .kbd{
+    display:inline-block;font-family:var(--font);font-size:11px;font-weight:700;
+    padding:1px 6px;border-radius:6px;border:1px solid var(--card-border);
+    background:var(--card);color:var(--muted);box-shadow:var(--shadow-sm);
+  }
+</style>
+</head>
+<body>
+  <div class="wrap" id="app"></div>
+
+<script>
+const DATA = {"questions":[{"level":"easy","group":"basic","q":"How long is the default retention period before an inactive sensor is removed from the main Falcon dashboard?","choices":[{"letter":"A","text":"14 days"},{"letter":"B","text":"30 days"},{"letter":"C","text":"45 days"},{"letter":"D","text":"90 days"}],"answer":"C","hint":"Think about the 1.5-month mark for stale records.","explanation":"The CrowdStrike Falcon console automatically manages stale records by hiding or removing inactive sensors after 45 days of non-communication. This period is a standard retention threshold for host records in the Host Management view.","refs":[1,2]},{"level":"easy","group":"basic","q":"What does Reduced Functionality Mode (RFM) indicate about a host's status?","choices":[{"letter":"A","text":"The host is fully protected by the latest ML engine"},{"letter":"B","text":"The sensor cannot fully inspect OS processes due to an unsupported kernel"},{"letter":"C","text":"The sensor has been manually disabled by an administrator"},{"letter":"D","text":"The host has been network contained"}],"answer":"B","hint":"RFM usually occurs after an operating system update or when the sensor cannot safely hook into the OS kernel.","explanation":"RFM occurs when the host OS updates to a new kernel version that the current sensor version does not support. In this state, the sensor cannot fully inspect processes, resulting in degraded protection and limited features.","refs":[1,2]},{"level":"easy","group":"basic","q":"Which action can an administrator take on the Host Management page to stop alerts for a specific machine without uninstalling the sensor?","choices":[{"letter":"A","text":"Delete the host"},{"letter":"B","text":"Place the host in a group"},{"letter":"C","text":"Disable detections for the host"},{"letter":"D","text":"Change the sensor update policy"}],"answer":"C","hint":"Look for a setting that specifically targets detection alerts for an individual host while maintaining telemetry.","explanation":"Disabling detections prevents the Falcon console from generating new alerts for a specific host. This is often used during maintenance to keep the dashboard quiet while maintaining visibility and telemetry streaming.","refs":[1,2]},{"level":"easy","group":"basic","q":"Where can a Falcon Administrator specifically look to find a list of all hosts currently in Reduced Functionality Mode (RFM)?","choices":[{"letter":"A","text":"Detection Dashboard"},{"letter":"B","text":"Host Management page"},{"letter":"C","text":"User Management"},{"letter":"D","text":"API Keys page"}],"answer":"B","hint":"Filtering for specific host states like RFM is done in the central host repository.","explanation":"To locate hosts in RFM, administrators use the filtering tools on the Host Management page. This allows for the identification of specific subsets of hosts based on their operational status.","refs":[2]},{"level":"easy","group":"basic","q":"Which filter should an administrator use to find systems that have stopped communicating with the Falcon cloud?","choices":[{"letter":"A","text":"By OS"},{"letter":"B","text":"By Version"},{"letter":"C","text":"By Group"},{"letter":"D","text":"By Status"}],"answer":"D","hint":"This filter identifies active, inactive, or RFM hosts.","explanation":"To locate inactive sensors, administrators should navigate to Host Management, filter by Status, and select 'Inactive'. This is the primary method for identifying systems that have ceased communication.","refs":[1]},{"level":"easy","group":"basic","q":"Which dashboard is used to identify systems currently operating with basic, limited features due to kernel incompatibility?","choices":[{"letter":"A","text":"Sensor Ageing Report"},{"letter":"B","text":"RFM Report"},{"letter":"C","text":"Sensor Lifecycle Report"},{"letter":"D","text":"Audit Logs"}],"answer":"B","hint":"This report specifically flags endpoints where the kernel version is unsupported.","explanation":"The RFM (Reduced Functionality Mode) Report is specifically designed to help administrators identify all systems currently operating with reduced protection due to unsupported kernels.","refs":[1]},{"level":"easy","group":"basic","q":"When detections are disabled for a host, what is the impact on the security posture of that specific endpoint?","choices":[{"letter":"A","text":"The host is automatically contained"},{"letter":"B","text":"The sensor stops sending heartbeats"},{"letter":"C","text":"The sensor no longer alerts on or blocks malicious activity"},{"letter":"D","text":"The sensor updates to the latest version immediately"}],"answer":"C","hint":"Disabling detections effectively silences the security engine for that host.","explanation":"Disabling detections means the sensor will not trigger alerts or prevent activity. Understanding this impact is critical for administrators, as it temporarily removes the active protection layer for that specific endpoint.","refs":[2]},{"level":"medium","group":"basic","q":"What is the default retention period for an inactive sensor before it is hidden or removed from the Falcon console?","choices":[{"letter":"A","text":"30 days"},{"letter":"B","text":"45 days"},{"letter":"C","text":"60 days"},{"letter":"D","text":"90 days"}],"answer":"B","hint":"It is roughly a month and a half.","explanation":"CrowdStrike Falcon automatically manages stale records by hiding or removing sensors that have not communicated with the cloud for 45 days. Candidates must recall this duration to maintain environment hygiene.","refs":[1,2]},{"level":"medium","group":"basic","q":"What occurs when a host OS updates to a version that is not yet supported by the installed Falcon sensor?","choices":[{"letter":"A","text":"Full Disk Access failure"},{"letter":"B","text":"Network Isolation"},{"letter":"C","text":"Reduced Functionality Mode (RFM)"},{"letter":"D","text":"Automated Uninstallation"}],"answer":"C","hint":"The sensor still runs but in a severely degraded security state.","explanation":"Reduced Functionality Mode (RFM) is a state the sensor enters when it cannot fully inspect OS processes, typically due to an unsupported kernel version or a mismatch between the sensor and the OS.","refs":[1,2]},{"level":"medium","group":"basic","q":"Which filter should an administrator use to identify hosts that are currently in Reduced Functionality Mode?","choices":[{"letter":"A","text":"Filter by Version"},{"letter":"B","text":"Filter by Group"},{"letter":"C","text":"Filter by Status"},{"letter":"D","text":"Filter by OS"}],"answer":"C","hint":"This filter category identifies the operational health state of the host, such as active or inactive.","explanation":"To find systems in RFM, administrators navigate to the Host Management page and use the 'Status' or 'RFM' filter categories to display affected systems.","refs":[1]},{"level":"medium","group":"basic","q":"What is the effect on a host when the 'Disable Detections' maintenance option is toggled on?","choices":[{"letter":"A","text":"The sensor stops streaming telemetry to the cloud"},{"letter":"B","text":"New detection alerts are not generated in the console"},{"letter":"C","text":"All prevention policies are automatically disabled"},{"letter":"D","text":"The host is placed into Network Isolation"}],"answer":"B","hint":"The sensor remains active and continues to send data, but the alert dashboard stays quiet for that host.","explanation":"Disabling detections stops the console from generating new alerts for that host, which reduces the security posture as it no longer flags malicious activity, though telemetry continues to stream.","refs":[1,2]},{"level":"medium","group":"basic","q":"Which role is specifically authorized to handle host management, sensor downloads, and the creation of installation tokens?","choices":[{"letter":"A","text":"Falcon Administrator"},{"letter":"B","text":"Security Analyst"},{"letter":"C","text":"Endpoint Manager"},{"letter":"D","text":"RTR Active Responder"}],"answer":"C","hint":"This role sits between general administration and security analysis, focusing on the infrastructure of the agent.","explanation":"The Endpoint Manager role is designed for users who need to manage the lifecycle of the sensor, including downloading the software and generating the tokens required for installation.","refs":[1]},{"level":"medium","group":"basic","q":"Which outbound port must be open for the Falcon sensor to communicate with the cloud domains?","choices":[{"letter":"A","text":"Port 80"},{"letter":"B","text":"Port 443"},{"letter":"C","text":"Port 8080"},{"letter":"D","text":"Port 22"}],"answer":"B","hint":"This is the standard port for HTTPS traffic.","explanation":"A network prerequisite for sensor deployment is outbound HTTPS access over port 443 to Falcon cloud domains.","refs":[1]},{"level":"medium","group":"basic","q":"Which feature in the Falcon console is primarily used to identify specific subsets of endpoints based on attributes like OS version or sensor version?","choices":[{"letter":"A","text":"Role Management"},{"letter":"B","text":"Filtering in Host Management"},{"letter":"C","text":"API Key Management"},{"letter":"D","text":"Custom IOA Rules"}],"answer":"B","hint":"Think about how an administrator would organize or view specific groups of hosts on a single page.","explanation":"Administrators use the filtering capabilities within the Host Management page to locate, organize, and manage specific subsets of endpoints based on various attributes.","refs":[2]},{"level":"medium","group":"basic","q":"Where should an administrator look to find a list of endpoints that have not communicated with the Falcon platform for an extended period?","choices":[{"letter":"A","text":"Custom IOA Rules"},{"letter":"B","text":"API Management"},{"letter":"C","text":"Inactive Sensors list"},{"letter":"D","text":"User Management"}],"answer":"C","hint":"Look for the section related to host management and the status of the sensor's connection.","explanation":"One of the primary host management objectives is to locate inactive sensors to maintain hygiene and ensure all intended endpoints are communicating correctly.","refs":[2]},{"level":"hard","group":"hard","q":"How does the CrowdStrike Falcon sensor maintain host management and data collection integrity when a host device is not connected to the internet?","choices":[{"letter":"A","text":"It caches data locally and transmits upon reconnection"},{"letter":"B","text":"It ceases all collection until a cloud handshake is established"},{"letter":"C","text":"It uses a secondary satellite-link protocol"},{"letter":"D","text":"It relies on the local SIEM for temporary storage"}],"answer":"A","hint":"The sensor is capable of acting independently of the cloud platform for a period of time.","explanation":"The Falcon sensor is designed to act autonomously; it continues to collect data and protect workloads even when offline, recommencing data transmission once the connection to the Falcon platform's cloud is re-established.","refs":[1,2,3,4,5]},{"level":"hard","group":"hard","q":"Which architectural component of the CrowdStrike Falcon platform is responsible for providing graph visualizations of relationships between entities like devices, users, and cloud workloads to support security hygiene?","choices":[{"letter":"A","text":"Intel Graph"},{"letter":"B","text":"Threat Graph"},{"letter":"C","text":"Asset Graph"},{"letter":"D","text":"Enterprise Graph"}],"answer":"C","hint":"This component focuses on the risks assets pose and tracks complex interactions among enterprise entities.","explanation":"Asset Graph dynamically monitors and tracks the complex interactions among enterprise entities, providing graph visualizations of the relationships among assets such as devices, users, accounts, and cloud workloads for proactive security posture management.","refs":[1,2,3]},{"level":"hard","group":"hard","q":"In the context of sensor configuration and data efficiency, what is the role of the 'smart filtering' mechanism within the Falcon agent?","choices":[{"letter":"A","text":"It encrypts data at rest on the local disk to satisfy FedRAMP IL5 requirements"},{"letter":"B","text":"It correlates high-fidelity events locally using a situational model to stream only necessary data to the cloud"},{"letter":"C","text":"It allows the agent to replace third-party SIEM connectors by uploading entire kernel logs"},{"letter":"D","text":"It is primarily for providing a GUI for the local IT administrator"}],"answer":"B","hint":"Consider how the agent reduces network load and separates 'signal from noise' before the data leaves the host.","explanation":"Smart filtering uses a local situational model to track machine state in real-time. This allows the agent to perform local analysis and only send relevant high-fidelity events to the Security Cloud, minimizing performance overhead and bandwidth.","refs":[2,3]},{"level":"hard","group":"hard","q":"Following the July 19 incident, what specific technical mismatch in the Content Interpreter triggered the system crashes (BSOD) related to Channel File 291?","choices":[{"letter":"A","text":"A mismatch between the AI-generated script and the manual sensor code"},{"letter":"B","text":"A mismatch between 21 defined input parameter fields in an IPC Template Type and only 20 supplied values"},{"letter":"C","text":"A file size discrepancy between the cloud and the endpoint sensor"},{"letter":"D","text":"An expired WHQL certificate in the February 2024 sensor version"}],"answer":"B","hint":"Look for the specific numerical discrepancy mentioned regarding the IPC Template Type.","explanation":"The incident was caused when a new Template Type defined 21 input fields but the integration code only supplied 20, leading the sensor to attempt to access a non-existent 21st field, producing an out-of-bounds memory read.","refs":[6,7,8]},{"level":"hard","group":"hard","q":"Which administrative roles in the CrowdStrike Falcon console are explicitly granted the authority to create and manage exclusions for host groups?","choices":[{"letter":"A","text":"Falcon Endpoint Manager and Falcon Analyst"},{"letter":"B","text":"Falcon Administrator and Detections Exceptions Manager"},{"letter":"C","text":"Falcon Security Lead and Falcon Investigator"},{"letter":"D","text":"Falcon Administrator and Falcon Analyst - Read Only"}],"answer":"B","hint":"Differentiation is made between those who can 'manage' and those who can only 'view' or 'audit' logs.","explanation":"According to documentation, only the Falcon Administrator and the Detections Exceptions Manager roles have the permissions to create and manage exclusions. Other roles like Analyst or Investigator are limited to viewing them.","refs":[9]},{"level":"hard","group":"hard","q":"In the context of host management for RHEL 9.4 systems, what specific workaround was identified to prevent kernel panics caused by the Falcon eBPF sensor?","choices":[{"letter":"A","text":"Updating to kernel-5.14.0-427.18.1.el9_4"},{"letter":"B","text":"Configuring the sensor to use the kernel module backend instead of the eBPF backend"},{"letter":"C","text":"Implementing the macOS Endpoint Security Framework"},{"letter":"D","text":"Disabling the ELAM framework in Windows"}],"answer":"B","hint":"The solution involved switching the underlying technology the sensor uses to interact with the host kernel.","explanation":"On May 9, 2024, a workaround was identified for the RHEL 9.4 kernel panic issue (linked to kernel-5.14.0-427.13.1.el9_4) which involved reconfiguring the sensor to utilize the traditional kernel module backend.","refs":[10]},{"level":"hard","group":"hard","q":"When managing host security, what critical trade-off is documented regarding 'Sensor Visibility Exclusions' (SVE) compared to other exclusion types?","choices":[{"letter":"A","text":"SVEs still allow the sensor to record behavioral telemetry while blocking ML"},{"letter":"B","text":"Potential attacks and malware associated with excluded files will not be recorded, detected, or prevented, creating a blind spot"},{"letter":"C","text":"SVEs are only supported on Windows workstations and not Linux containers"},{"letter":"D","text":"SVEs require a manual reboot to re-synchronize with the Threat Graph"}],"answer":"B","hint":"This type of exclusion is described as needing 'extreme caution' because it stops event collection entirely.","explanation":"Sensor Visibility Exclusions minimize sensor event collection. This means Falcon will not record events, report threats, or perform prevention actions for that path, leaving a total telemetry blind spot to resolve application compatibility issues.","refs":[9,11,12,13,14,15]},{"level":"hard","group":"hard","q":"Which new operation was introduced in the Sensor Update Policy service collection (Version 1.6.1/FalconPy) to manage sensor security through token manipulation?","choices":[{"letter":"A","text":"updateSensorUpdatePoliciesV2"},{"letter":"B","text":"performSensorUpdatePoliciesAction"},{"letter":"C","text":"incrementUninstallToken"},{"letter":"D","text":"queryCombinedSensorUpdateBuilds"}],"answer":"C","hint":"Look for a specific operation related to 'UninstallToken' added in version 1.6.1.","explanation":"The 'incrementUninstallToken' operation was added to the Sensor Update Policy service collection to enhance the management of uninstallation security and prevent unauthorized removal by adversaries.","refs":[16,17,18]},{"level":"hard","group":"hard","q":"When registering and setting up cloud security for AWS, which parameter was added to the 'cloud_registration_aws_get_accounts' operation in Version 1.6.1?","choices":[{"letter":"A","text":"iam_role_arns"},{"letter":"B","text":"organization_ids"},{"letter":"C","text":"account_type"},{"letter":"D","text":"behavior_assessment_enabled"}],"answer":"B","hint":"Review the updates to the Cloud AWS Registration service collection.","explanation":"The 'organization_ids' parameter was introduced to allow administrators to filter or specify accounts based on their AWS Organization ID within the cloud registration and management workflow.","refs":[16,17]},{"level":"hard","group":"hard","q":"When performing a security investigation in an AWS IaaS environment, what is the recommended technique for forensic disk imaging and isolation?","choices":[{"letter":"A","text":"Taking a snapshot of an EC2 instance and converting it to a volume"},{"letter":"B","text":"Restarting the instance immediately to clear volatile memory"},{"letter":"C","text":"Using a network tap for real-time packet capture at the BIOS level"},{"letter":"D","text":"Deleting all IAM roles to prevent external communication"}],"answer":"A","hint":"Unlike on-premises where you need physical access, the cloud relies on logical copies of block storage.","explanation":"Cloud-based disk imaging involves taking a snapshot from an Amazon EC2 instance, converting it to a volume, and attaching it to a forensic instance. For isolation, a security group with no outbound traffic should be attached.","refs":[19]},{"level":"hard","group":"hard","q":"Under FedRAMP and DoD Cloud SRG requirements, what is the mandatory specification for testing software updates before deployment to operational systems?","choices":[{"letter":"A","text":"Isolated developer local machines with restricted permissions"},{"letter":"B","text":"A pre-production environment that mirrors configurations in the operational environment"},{"letter":"C","text":"A cloud-native virtual container with default settings"},{"letter":"D","text":"Manual onsite installation by IT specialists for all kernel-level changes"}],"answer":"B","hint":"The requirement ensures testing results are representative of proposed changes to live systems.","explanation":"FedRAMP and DoD require software companies to test updates in a pre-production or staging environment that replicates the configurations of the production environment to ensure system stability.","refs":[20]},{"level":"hard","group":"hard","q":"Within the CrowdStrike Hosts service collection, which new filter fields were added to the 'combined_hidden_devices_by_filter' operation in Version 1.6.1?","choices":[{"letter":"A","text":"device_policies.application-abuse-prevention and safe_mode"},{"letter":"B","text":"application_security.business_applications and cluster_id"},{"letter":"C","text":"scan_details.scan_id and login_history"},{"letter":"D","text":"cloud_account_id and device_id"}],"answer":"A","hint":"Focus on the 11 new sort fields listed for the Hosts service collection in the changelog.","explanation":"In Version 1.6.1, 11 new sort fields were added, specifically including policy states like 'device_policies.application-abuse-prevention' and system states like 'safe_mode' to support advanced host management.","refs":[16,17]},{"level":"hard","group":"hard","q":"When configuring the CrowdStrike Self-hosted Registry Assessment (SHRA) for Kubernetes, which Helm parameter is used to increase scratch disk space for uncompressing large images?","choices":[{"letter":"A","text":"jobController.dbStorage.size"},{"letter":"B","text":"executor.assessmentStorage.size"},{"letter":"C","text":"executor.replicaCount"},{"letter":"D","text":"executor.dbStorage.existingClaimName"}],"answer":"B","hint":"The error 'Unable to get image inventory' often indicates insufficient temporary storage.","explanation":"To resolve 'Unable to get image inventory' errors, 'executor.assessmentStorage.size' must be modified to provide more space for the executor to pull and uncompress images during the assessment.","refs":[21]},{"level":"hard","group":"hard","q":"In a Fusion SOAR workflow, which JSON schema property is critical for the 'Contain device' action to recognize a sensor ID as a valid data type?","choices":[{"letter":"A","text":"\"type\":\"integer\""},{"letter":"B","text":"\"format\":\"uuid\""},{"letter":"C","text":"\"format\":\"aid\""},{"letter":"D","text":"\"x-cs-pivot\":\"devices\""}],"answer":"C","hint":"Check the section on 'Format options' for CrowdStrike specific data types.","explanation":"CrowdStrike uses the standard format field to indicate specific data types. A sensor ID must have \"format\":\"aid\" in the JSON schema for the 'contain' action to be selectable in the workflow builder.","refs":[22]},{"level":"hard","group":"hard","q":"To enable Fusion SOAR workflows to execute on-premises API requests, what is a specific restriction regarding the host groups and environments used?","choices":[{"letter":"A","text":"Dynamic host groups are required for automatic scaling"},{"letter":"B","text":"The hosts cannot be pods, containers, or 32-bit platforms"},{"letter":"C","text":"The capability is only available for US-GOV-1 or US-GOV-2 clouds"},{"letter":"D","text":"Requests must route through the cloud-based SIEM first"}],"answer":"B","hint":"Review the requirements for on-premises API integrations within Falcon Foundry.","explanation":"On-premises API requests require a static host group (dynamic groups are unsupported). Furthermore, the hosts in the group cannot be pods, containers, or 32-bit platforms, and the feature is not available in US-GOV clouds.","refs":[22,23]},{"level":"hard","group":"hard","q":"What is the primary technical justification for security sensors to operate at 'Ring 0' (Kernel Level) despite the risk of system instability?","choices":[{"letter":"A","text":"To minimize the need for cloud-native telemetry and data retention"},{"letter":"B","text":"To provide anti-tampering, enforcement, and visibility that prevents adversaries from disabling security tools"},{"letter":"C","text":"To allow for faster manual remediation via USB boot disks in Safe Mode"},{"letter":"D","text":"To bypass Microsoft's WHQL certification requirements"}],"answer":"B","hint":"Focus on the testimony regarding why user-mode visibility is insufficient against advanced threats.","explanation":"Kernel access is required to ensure that threat actors cannot disable security tools once they gain access, and to provide the visibility and enforcement necessary for high-performance protection.","refs":[6,20]},{"level":"hard","group":"hard","q":"Why was the CrowdStrike Falcon sensor able to cause a system-wide crash (BSOD) even before the Windows OS fully loaded its recovery environment?","choices":[{"letter":"A","text":"It was flagged as a 'boot-start' driver, which Windows considers essential for starting the OS"},{"letter":"B","text":"It utilized a zero-day vulnerability in the UEFI firmware to bypass BitLocker"},{"letter":"C","text":"It was an unsigned file that bypassed Windows Defender's ELAM checks"},{"letter":"D","text":"It operated only within the User Mode (Ring 3) environment"}],"answer":"A","hint":"Microsoft documentation uses a specific term for drivers that must be installed to start the OS.","explanation":"The Falcon sensor's driver is designated as a 'boot-start' driver. Windows believes it must load this driver (likely for mass storage or core security) to successfully boot, placing it early in the kernel sequence.","refs":[8,24,25]},{"level":"hard","group":"hard","q":"Which psfalcon command was re-written in version 2.2.7 to properly evaluate and append tags across all OSes while supporting macOS uninstallation tokens?","choices":[{"letter":"A","text":"Edit-FalconAsset"},{"letter":"B","text":"Add-FalconSensorTag"},{"letter":"C","text":"Invoke-FalconHostAction"},{"letter":"D","text":"Set-FalconSensorTag"}],"answer":"B","hint":"This command supports passing uninstallation tokens during the tagging process on macOS.","explanation":"The 'Add-FalconSensorTag' command was re-written for version 2.2.7 to provide better cross-OS evaluation and added support for passing uninstallation tokens specifically for macOS devices.","refs":[26]},{"level":"hard","group":"hard","q":"When managing hosts with Windows Subsystem for Linux (WSL2), what is a critical limitation of the Falcon sensor regarding visibility and analysis?","choices":[{"letter":"A","text":"The sensor must be installed inside the WSL VM kernel to see any activity"},{"letter":"B","text":"WSL2 files are not native Windows binaries, so NGAV and ML models do not apply to them"},{"letter":"C","text":"It requires a complete system reboot to begin monitoring WSL2 processes"},{"letter":"D","text":"The sensor cannot capture process command lines or image hashes for any WSL version"}],"answer":"B","hint":"Think about how the platform treats non-Windows binaries in a virtualized Linux kernel.","explanation":"WSL2 uses a dedicated Linux kernel separate from the Windows host. Because WSL files are not native Windows executables, Falcon's on-sensor and cloud ML models do not generate alerts for them.","refs":[14,27]},{"level":"hard","group":"hard","q":"In a Kubernetes environment managed by the Falcon Operator, what condition blocks the uninstallation of DaemonSet sensor versions 7.33 and earlier?","choices":[{"letter":"A","text":"Enabling the 'Uninstall and maintenance protection' setting in the sensor update policy"},{"letter":"B","text":"The presence of an immutable infrastructure lock on the node"},{"letter":"C","text":"A mismatch between the sensor CID and the Kubernetes namespace"},{"letter":"D","text":"Disabling the 'zta_distribute_payload' feature flag in the cloud console"}],"answer":"A","hint":"Look for specific policy settings applied to Linux sensor versions 7.33 and lower.","explanation":"DaemonSet deployments of Falcon sensor versions 7.33 and earlier are blocked from updates or uninstallation if 'Uninstall and maintenance protection' is enabled. Note that this setting is ignored by newer container sensors.","refs":[28,29]},{"level":"hard","group":"hard","q":"In the context of the CrowdStrike-Okta integration, what automated action is taken when a user is identified as compromised via outbound email inspection?","choices":[{"letter":"A","text":"The user's BIOS password is automatically reset"},{"letter":"B","text":"The user is moved into a specific Okta group, triggering session termination or increased MFA"},{"letter":"C","text":"The Falcon sensor immediately network-contains all hosts assigned to that user"},{"letter":"D","text":"A Slack channel is created to notify the user of the potential compromise"}],"answer":"B","hint":"Check Use Case #1: Insider Risk and Supply Chain Protection.","explanation":"When a compromise is detected (e.g., by Mimecast), Okta moves the user into a high-risk group. This group membership triggers automated policies like terminating active VPN/Cloud sessions or requiring MFA upgrades.","refs":[30]},{"level":"hard","group":"hard","q":"When integrating Falcon ZTA with AWS Verified Access, what is the specific requirement for the Tenant ID (CCID) format during the trust provider creation?","choices":[{"letter":"A","text":"Base64 encoded string with the checksum"},{"letter":"B","text":"Lowercase format excluding the checksum"},{"letter":"C","text":"Uppercase with the standard checksum"},{"letter":"D","text":"Hexadecimal with a '0x' prefix"}],"answer":"B","hint":"The CLI command for creating the trust provider requires a specific string format.","explanation":"The Tenant ID (CCID) used in the AWS CLI command must be provided in a lowercase format and must specifically exclude the trailing checksum (e.g., ABCD1234-1X becomes abcd1234).","refs":[18,31]},{"level":"hard","group":"hard","q":"In the context of the July 2024 outage, which technical remediation was specifically required for BitLocker-enabled Windows machines stuck in reboot loops?","choices":[{"letter":"A","text":"Remote uninstallation via the Falcon Console"},{"letter":"B","text":"Entering BitLocker recovery keys to access Safe Mode for manual file removal"},{"letter":"C","text":"Upgrading the BIOS/UEFI firmware via a network boot"},{"letter":"D","text":"Automated rollout of a retracted channel file via the ELAM driver"}],"answer":"B","hint":"Remediation required physical or manual access to the machine due to the kernel-level crash.","explanation":"To make machines operational, they had to be manually booted into Safe Mode to remove the faulty file. Systems with BitLocker enabled required the recovery keys to gain access to the file system.","refs":[32,33]},{"level":"hard","group":"hard","q":"Which specific vertex types were introduced in the Threat Graph schema to support proprietary detection parameters?","choices":[{"letter":"A","text":"process and file"},{"letter":"B","text":"custom_ioa and custom_ioas"},{"letter":"C","text":"triggered_custom_ioa and user_defined"},{"letter":"D","text":"entities_vertices_get and summary_get"}],"answer":"B","hint":"Look for vertex types specifically associated with user-defined indicators of attack.","explanation":"The Threat Graph schema was expanded to include 'custom_ioa' (single) and 'custom_ioas' (grouped) vertex types, allowing organizations to incorporate proprietary detection logic into the core processing engine.","refs":[18]},{"level":"hard","group":"hard","q":"When deploying the Falcon Azure VM Extension, what configuration is mandatory for the 'us-gov-2' cloud region that is otherwise optional?","choices":[{"letter":"A","text":"falcon_api.cloud_region"},{"letter":"B","text":"falcon_api.cid"},{"letter":"C","text":"injector.imagePullPolicy"},{"letter":"D","text":"provisioning_token"}],"answer":"B","hint":"Look at the Falcon API Settings reference table for region-specific overrides.","explanation":"While the Customer ID (CID) override is generally optional for the Azure extension, it is explicitly listed as a mandatory requirement for the 'us-gov-2' region.","refs":[29]},{"level":"hard","group":"hard","q":"How does the Falcon sensor architecture ensure low bandwidth consumption while maintaining telemetry integrity?","choices":[{"letter":"A","text":"It transmits full binary files only during off-peak hours"},{"letter":"B","text":"It only sends metadata and telemetry information rather than full user files"},{"letter":"C","text":"It utilizes a peer-to-peer sharing mechanism between endpoints"},{"letter":"D","text":"It compresses kernel-level event logs using a proprietary .sys format"}],"answer":"B","hint":"Consider the privacy and efficiency measures regarding data flow.","explanation":"To preserve privacy and minimize network load, the sensor captures behavioral data but only transmits metadata and telemetry information to the cloud, never full user files.","refs":[34]},{"level":"hard","group":"hard","q":"Which kernel-level function is specifically used by the CrowdStrike sensor service to traverse the drivers directory and verify channel files?","choices":[{"letter":"A","text":"ZwOpenFile"},{"letter":"B","text":"ZwQueryDirectoryFile"},{"letter":"C","text":"NtReadDirectoryFile"},{"letter":"D","text":"FltEnumerateFilters"}],"answer":"B","hint":"This function is called after service startup for directory traversal.","explanation":"CrowdStrike uses the 'ZwQueryDirectoryFile' function to traverse the C:\\Windows\\System32\\drivers\\CrowdStrike directory to locate and verify the validity of its channel/rule files.","refs":[35]},{"level":"hard","group":"hard","q":"When a Windows Global Agent (proxy) is configured, under what condition will the Falcon Sensor bypass it and connect directly to the cloud?","choices":[{"letter":"A","text":"Only if the proxy requires NTLM authentication"},{"letter":"B","text":"If the internal logic verification for the system agent is not satisfied"},{"letter":"C","text":"If the sensor is in 'Reduced Functionality Mode'"},{"letter":"D","text":"Only during the Session Manager startup phase"}],"answer":"B","hint":"The sensor analyzes the domain IP first and then checks the system agent logic.","explanation":"If the internal logic for a global agent (proxy) is not satisfied, the Falcon Sensor is programmed to bypass the Windows Global Agent and connect directly via the network to obtain policies.","refs":[35]},{"level":"hard","group":"hard","q":"What is the primary prerequisite that must be requested from CrowdStrike Support to enable ZTA score distribution for third-party integrations like AWS Verified Access?","choices":[{"letter":"A","text":"Enable the 'zta_distribute_payload' feature flag"},{"letter":"B","text":"Apply the 'Advanced Sensor Visibility' prevention policy"},{"letter":"C","text":"Activate the 'Falcon Insight XDR' API scope"},{"letter":"D","text":"Install the 'AWS Native Messaging' sensor update"}],"answer":"A","hint":"This is a specific feature flag mentioned in the technical prerequisites.","explanation":"To use ZTA scores for posture evaluation in integrations, users must have a Falcon Insight XDR subscription and request support to enable the 'zta_distribute_payload' feature flag.","refs":[31]},{"level":"hard","group":"hard","q":"Which component of the Falcon architecture allows for the orchestration of repetitive tasks and complex workflows to improve SOC efficiency?","choices":[{"letter":"A","text":"Falcon Insight EDR"},{"letter":"B","text":"Falcon Fusion SOAR"},{"letter":"C","text":"Falcon Discover"},{"letter":"D","text":"Falcon Device Control"}],"answer":"B","hint":"Look for a feature name mentioned alongside 'streamlining tasks' and 'orchestrating workflows'.","explanation":"Falcon Fusion SOAR provides the logic and native automation required to coordinate responses across the security and IT stack, offering over 125 workflow actions to eradicate threats.","refs":[36,37,38,39,40]}],"refmaps":{"basic":{"1":"CrowdStrike Falcon Administrator Deployment and Management Guide","2":"https://www.crowdstrike.com/content/dam/crowdstrike/marketing/en-us/documents/pdfs/crowdstrike-university/ccfa-certification-guide.pdf"},"hard":{"1":"Form 10-K for Crowdstrike Holdings INC filed 03/05/2026","2":"UNITED STATES SECURITIES AND EXCHANGE COMMISSION WASHINGTON, D.C. 20549 FORM 10-K CROWDSTRIKE HOLDINGS, INC. Registrant's tele - SEC.gov","3":"UNITED STATES SECURITIES AND EXCHANGE COMMISSION WASHINGTON, D.C. 20549 FORM 10-K CROWDSTRIKE HOLDINGS, INC. Registrant's tele - SEC.gov","4":"How does CS prevent attacks when host is offline? : r/crowdstrike - Reddit","5":"How does CS prevent attacks when host is offline? : r/crowdstrike - Reddit","6":"AN OUTAGE STRIKES: ASSESSING THE GLOBAL IMPACT OF CROWDSTRIKE'S FAULTY SOFT- WARE UPDATE HEARING SUBCOMMITTEE ON CYBERSECURITY - GovInfo","7":"CrowdStrike Causes Global Microsoft Outage: A Case Study","8":"External Technical Root Cause Analysis — Channel File 291 - CrowdStrike.com","9":"How to Create Exclusions in CrowdStrike - Red Canary Support","10":"CrowdStrike's Falcon Sensor also linked to Linux kernel panics and crashes | Hacker News","11":"ML vs Sensor exclusions : r/crowdstrike - Reddit","12":"CrowdStrike (CS): Exclusions - SonicWall","13":"Simulasi Kuis CCFA Policy Application","14":"Technical Analysis of EDR Telemetry Gaps and Architectural Blind Spots in the CrowdStrike Falcon Ecosystem","15":"Microsoft Teams exclusion : r/crowdstrike - Reddit","16":"CHANGELOG.md - CrowdStrike/falconpy - GitHub","17":"CHANGELOG.md - CrowdStrike/falconpy - GitHub","18":"Architectural Foundations of the CrowdStrike Falcon Threat Graph, Event Platform, and Sensor Pipeline","19":"Cybersecurity in the Age of the Cloud - SANS Institute","20":"Case 1:24-cv-00857-RP Document 41 Filed 01/21/25 Page 1 of 99","21":"CrowdStrike Self-hosted Registry Assessment (SHRA) Helm Chart - GitHub","22":"Falcon Fusion SOAR Workflows Guide | PDF | Tag (Metadata) | Cloud Computing - Scribd","23":"Build API Integrations with Falcon Fusion SOAR HTTP Actions - crowdstrike.com","24":"CrowdStruck - Gibson Research","25":"Why the CrowdStrike bug hit banks hard - Hacker News","26":"Releases · CrowdStrike/psfalcon - GitHub","27":"Is WSL a blind-spot for Falcon? : r/crowdstrike - Reddit","28":"falcon-operator/docs/install_guide.md at main - GitHub","29":"falcon-operator/docs/deployment/openshift/resources/container/README.md at main - GitHub","30":"The Powerful Alliance of CrowdStrike, Mimecast, Netskope and Okta:","31":"Integration details between CrowdStrike Falcon Zero Trust Assessments (ZTA) and AWS Verified Access - GitHub","32":"Catching Wind in a Net: The Effects of the CrowdStrike Outage on Internet Traffic - TMA Conferences","33":"Enhanced Cloud Security Resilience: A Proactive Framework Following the CrowdStrike Incident","34":"CrowdStrike Falcon EDR – Complete Architecture And | PDF | Cloud Computing - Scribd","35":"Analysis Notes on CrowdStrike's Library Loading and Rapid Upgrade Mechanism - Antiy Labs","36":"CROWDSTRIKE FALCON XDR™","37":"CrowdStrike Falcon® for Next-Gen SIEM - Dell","38":"Falcon Fusion Datasheet - CrowdStrike","39":"Workflow CrowdStrike Falcon: OODA Loop","40":"50+ Use Case Crowdstrike XDR"}}};
+
+/* ---------- tiny inline lucide-style icons ---------- */
+const IC = {
+  shield:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 13c0 5-3.5 7.5-7.7 8.9a1 1 0 0 1-.6 0C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.2-2.7a1 1 0 0 1 1.3 0C14.5 3.8 17 5 19 5a1 1 0 0 1 1 1z"/></svg>',
+  check:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>',
+  x:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg>',
+  bulb:'<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.3 1 2.1h6c0-.8.4-1.6 1-2.1A7 7 0 0 0 12 2z"/></svg>',
+  arrow:'<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>',
+  rotate:'<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>',
+  home:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/></svg>',
+  book:'<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>',
+  trophy:'<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9a6 6 0 0 0 12 0V4H6z"/><path d="M6 5H4a2 2 0 0 0 2 4M18 5h2a2 2 0 0 1-2 4M9 20h6M12 15v5"/></svg>',
+  spark:'<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/></svg>',
+};
+
+const LEVELS = {
+  easy:  {name:'Easy',   color:'var(--success)', rgba:'rgba(16,185,129', sub:'Konsep dasar host management', tag:'Dasar'},
+  medium:{name:'Medium', color:'var(--warning)', rgba:'rgba(245,158,11', sub:'Kebijakan, peran & prasyarat', tag:'Menengah'},
+  hard:  {name:'Hard',   color:'var(--danger)',  rgba:'rgba(239,68,68', sub:'Arsitektur, insiden & API lanjutan', tag:'Lanjutan'},
+};
+
+const app = document.getElementById('app');
+
+let state = {
+  screen:'start',
+  config:{ level:'all', shuffle:true, instant:true },
+  pool:[], order:[], current:0, answers:[], revealed:[], hintShown:false,
+};
+
+/* ---------- helpers ---------- */
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
+function countBy(lvl){return DATA.questions.filter(q=>q.level===lvl).length;}
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+
+function buildPool(){
+  let qs = state.config.level==='all' ? DATA.questions.slice()
+         : DATA.questions.filter(q=>q.level===state.config.level);
+  // stable order: easy -> medium -> hard when "all" and not shuffled
+  const rank={easy:0,medium:1,hard:2};
+  qs = qs.map((q,i)=>({q,i}));
+  let order = qs.map((_,i)=>i);
+  if(state.config.shuffle) order = shuffle(order);
+  else order.sort((a,b)=> (rank[qs[a].q.level]-rank[qs[b].q.level]) || (a-b));
+  state.pool = qs.map(x=>x.q);
+  state.order = order;
+  state.current = 0;
+  state.answers = new Array(order.length).fill(null);
+  state.revealed = new Array(order.length).fill(false);
+}
+
+function curQ(){return state.pool[state.order[state.current]];}
+function score(){
+  let s=0;
+  state.order.forEach((oi,pos)=>{ if(state.answers[pos]===state.pool[oi].answer) s++; });
+  return s;
+}
+
+/* =======================================================================
+   START SCREEN
+   ======================================================================= */
+function renderStart(){
+  const total = DATA.questions.length;
+  const cfg = state.config;
+  const levelCards = [
+    ['all','Semua Level', total, 'Campuran acak semua tingkat kesulitan', 'var(--primary)', IC.spark],
+    ['easy', LEVELS.easy.name+' · Dasar', countBy('easy'), LEVELS.easy.sub, LEVELS.easy.color],
+    ['medium', LEVELS.medium.name+' · Menengah', countBy('medium'), LEVELS.medium.sub, LEVELS.medium.color],
+    ['hard', LEVELS.hard.name+' · Lanjutan', countBy('hard'), LEVELS.hard.sub, LEVELS.hard.color],
+  ];
+  app.innerHTML = `
+    <div class="anim-up">
+      <div class="page-head">
+        <div class="icon-chip">${IC.shield}</div>
+        <div>
+          <div class="eyebrow">CrowdStrike CCFA · Exercise</div>
+          <h1>Host Management &amp; Setup Quiz</h1>
+          <p>Uji pemahamanmu tentang manajemen host, sensor, RFM, dan setup Falcon.</p>
+        </div>
+      </div>
+
+      <div class="card intro">
+        <p class="lead">Kuis latihan sertifikasi <strong>CrowdStrike Certified Falcon Administrator (CCFA)</strong> —
+        fokus pada topik <em>Host Management &amp; Setup</em>. Pilih tingkat kesulitan, jawab, dan pelajari
+        penjelasan lengkap beserta sumbernya di setiap soal.</p>
+        <div class="stat-grid">
+          <div class="stat"><span class="num">${total}</span><span class="lbl">Total soal</span></div>
+          <div class="stat"><span class="num">3</span><span class="lbl">Tingkat kesulitan</span></div>
+          <div class="stat"><span class="num">40+</span><span class="lbl">Sumber referensi</span></div>
+        </div>
+      </div>
+
+      <div class="section-title">Pilih tingkat kesulitan</div>
+      <div class="level-grid">
+        ${levelCards.map(([key,title,cnt,sub,color,ico])=>`
+          <button class="level-card ${cfg.level===key?'sel':''}" data-level="${key}">
+            <div class="lc-ico" style="background:${color}1f;color:${color};">
+              ${ico||IC.book}
+            </div>
+            <div style="min-width:0;">
+              <div class="lc-title">${title}</div>
+              <div class="lc-sub">${sub}</div>
+            </div>
+            <div class="lc-count">${cnt}</div>
+          </button>`).join('')}
+      </div>
+
+      <div class="section-title">Opsi</div>
+      <div class="card" style="padding:6px 16px;">
+        <div class="opts">
+          <div class="opt-row">
+            <div><div class="ot">Acak urutan soal</div><div class="os">Tampilkan soal dalam urutan acak</div></div>
+            <label class="switch"><input type="checkbox" id="opt-shuffle" ${cfg.shuffle?'checked':''}><span class="slider"></span></label>
+          </div>
+          <div style="height:1px;background:var(--card-border);"></div>
+          <div class="opt-row">
+            <div><div class="ot">Umpan balik langsung</div><div class="os">Tampilkan jawaban benar &amp; penjelasan setelah menjawab</div></div>
+            <label class="switch"><input type="checkbox" id="opt-instant" ${cfg.instant?'checked':''}><span class="slider"></span></label>
+          </div>
+        </div>
+      </div>
+
+      <div class="start-bar">
+        <button class="btn-primary" id="start-btn">Mulai Kuis ${IC.arrow}</button>
+      </div>
+
+      <div class="footnote">Data soal bersumber dari 3 quiz database CCFA · Host Management &amp; Setup.</div>
+    </div>`;
+
+  app.querySelectorAll('.level-card').forEach(b=>{
+    b.onclick=()=>{ state.config.level=b.dataset.level; renderStart(); };
+  });
+  document.getElementById('opt-shuffle').onchange=e=>state.config.shuffle=e.target.checked;
+  document.getElementById('opt-instant').onchange=e=>state.config.instant=e.target.checked;
+  document.getElementById('start-btn').onclick=()=>{
+    buildPool();
+    state.screen='quiz';
+    render();
+    window.scrollTo(0,0);
+  };
+}
+
+/* =======================================================================
+   QUIZ SCREEN
+   ======================================================================= */
+function renderQuiz(){
+  const q = curQ();
+  const pos = state.current, totalQ = state.order.length;
+  const lv = LEVELS[q.level];
+  const answered = state.answers[pos]!==null;
+  const revealed = state.revealed[pos];
+  const instant = state.config.instant;
+  const pct = Math.round(((revealed? pos+1 : pos)/totalQ)*100);
+
+  app.innerHTML = `
+    <div>
+      <div class="quiz-top">
+        <button class="linkbtn" id="to-home">${IC.home} Beranda</button>
+        <span class="pill" style="background:${lv.rgba},0.12);color:${lv.color};">
+          <span class="dot" style="background:${lv.color};"></span>${lv.name}
+        </span>
+        <span class="spacer"></span>
+        <span class="counter">Soal ${pos+1} / ${totalQ}</span>
+        <span class="score-pill">${score()} benar</span>
+      </div>
+
+      <div class="progress"><span style="width:${pct}%;"></span></div>
+
+      <div class="card q-card anim-up" id="qcard">
+        <div class="q-text">${esc(q.q)}</div>
+        <div class="choices stagger" id="choices">
+          ${q.choices.map(c=>{
+            const sel = state.answers[pos]===c.letter;
+            let cls='choice';
+            if(revealed){
+              cls+=' locked';
+              if(c.letter===q.answer) cls+=' correct';
+              else if(sel) cls+=' wrong';
+            } else if(sel){ cls+=' sel'; }
+            const mark = (revealed && c.letter===q.answer) ? IC.check
+                       : (revealed && sel && c.letter!==q.answer) ? IC.x : '';
+            return `<button class="${cls}" data-letter="${c.letter}" ${revealed?'disabled':''}>
+                      <span class="letter">${c.letter}</span>
+                      <span class="ctext">${esc(c.text)}</span>
+                      <span class="cmark">${mark}</span>
+                    </button>`;
+          }).join('')}
+        </div>
+
+        <div id="hint-slot">${state.hintShown && q.hint ? hintHTML(q):''}</div>
+        <div id="explain-slot">${revealed ? explainHTML(q):''}</div>
+
+        <div class="q-actions">
+          ${(!revealed && q.hint) ? `<button class="btn-ghost" id="hint-btn">${IC.bulb} ${state.hintShown?'Sembunyikan hint':'Lihat hint'}</button>`:''}
+          <span class="spacer"></span>
+          ${renderPrimaryAction(answered,revealed,instant,pos,totalQ)}
+        </div>
+      </div>
+      <div class="footnote">Pintasan: <span class="kbd">1</span>–<span class="kbd">4</span> pilih jawaban · <span class="kbd">Enter</span> lanjut</div>
+    </div>`;
+
+  // choice handlers
+  app.querySelectorAll('.choice').forEach(b=>{
+    if(b.disabled) return;
+    b.onclick=()=>selectChoice(b.dataset.letter);
+  });
+  document.getElementById('to-home').onclick=()=>{
+    if(confirm('Kembali ke beranda? Progres kuis ini akan hilang.')){ state.screen='start'; state.hintShown=false; render(); window.scrollTo(0,0);}
+  };
+  const hb=document.getElementById('hint-btn');
+  if(hb) hb.onclick=()=>{ state.hintShown=!state.hintShown; render(); };
+  wireAction();
+}
+
+function renderPrimaryAction(answered,revealed,instant,pos,totalQ){
+  const last = pos===totalQ-1;
+  if(!revealed && !instant){
+    return `<button class="btn-primary" id="submit-btn" ${answered?'':'disabled'}>Jawab</button>`;
+  }
+  if(revealed){
+    return `<button class="btn-primary" id="next-btn">${last?'Lihat Hasil':'Lanjut'} ${IC.arrow}</button>`;
+  }
+  return ''; // instant mode, not yet answered -> advance happens on selection
+}
+
+function wireAction(){
+  const sb=document.getElementById('submit-btn');
+  if(sb) sb.onclick=()=>{ state.revealed[state.current]=true; render(); };
+  const nb=document.getElementById('next-btn');
+  if(nb) nb.onclick=goNext;
+}
+
+function selectChoice(letter){
+  const pos=state.current;
+  if(state.revealed[pos]) return;
+  state.answers[pos]=letter;
+  if(state.config.instant){
+    state.revealed[pos]=true;
+  }
+  render();
+}
+
+function goNext(){
+  state.hintShown=false;
+  if(state.current<state.order.length-1){
+    state.current++;
+    render();
+    window.scrollTo({top:0,behavior:'smooth'});
+  } else {
+    state.screen='result';
+    render();
+    window.scrollTo(0,0);
+  }
+}
+
+function hintHTML(q){
+  return `<div class="hint-box anim-up"><span class="hi">${IC.bulb}</span><div><strong>Hint.</strong> ${esc(q.hint)}</div></div>`;
+}
+
+function refItems(q){
+  const map = DATA.refmaps[q.group]||{};
+  const seen=new Set();
+  const items=(q.refs||[]).filter(i=>{if(seen.has(i))return false;seen.add(i);return true;})
+    .map(i=>{
+      const t=map[i]; if(!t) return '';
+      const isUrl=/^https?:\/\//i.test(t);
+      const body=isUrl?`<a href="${esc(t)}" target="_blank" rel="noopener">${esc(t)}</a>`:esc(t);
+      return `<div class="src-item"><span class="sidx">[${i}]</span><span>${body}</span></div>`;
+    }).filter(Boolean).join('');
+  return items;
+}
+
+function explainHTML(q){
+  const pos=state.current;
+  const correct = state.answers[pos]===q.answer;
+  const items=refItems(q);
+  return `
+    <div class="explain anim-up">
+      <div class="ex-head" style="color:${correct?'var(--success)':'var(--danger)'};">
+        ${correct?IC.check:IC.x} ${correct?'Jawaban benar':'Belum tepat'}
+      </div>
+      <div class="ex-body">
+        ${correct?'':`<span class="verdict">Jawaban yang benar: ${q.answer}.</span> `}${esc(q.explanation)}
+      </div>
+      ${items?`<div class="sources"><div class="st">${IC.book} Sumber referensi</div>${items}</div>`:''}
+    </div>`;
+}
+
+/* =======================================================================
+   RESULT SCREEN
+   ======================================================================= */
+function renderResult(){
+  const total=state.order.length;
+  const correct=score();
+  const pct=Math.round((correct/total)*100);
+  let msg, color, ico=IC.trophy;
+  if(pct>=85){ msg='Luar biasa! Penguasaan Host Management &amp; Setup kamu sangat solid.'; color='var(--success)';}
+  else if(pct>=60){ msg='Bagus! Fondasi kamu kuat — tinjau soal yang salah untuk menyempurnakan.'; color='var(--primary)';}
+  else{ msg='Terus berlatih. Pelajari kembali penjelasan tiap soal di bawah untuk memperkuat pemahaman.'; color='var(--warning)';}
+
+  // breakdown per level
+  const perLevel={};
+  state.order.forEach((oi,posx)=>{
+    const q=state.pool[oi];
+    perLevel[q.level]=perLevel[q.level]||{c:0,t:0};
+    perLevel[q.level].t++;
+    if(state.answers[posx]===q.answer) perLevel[q.level].c++;
+  });
+  const bdKeys=Object.keys(LEVELS).filter(k=>perLevel[k]);
+
+  app.innerHTML=`
+    <div class="anim-up">
+      <div class="page-head">
+        <div class="icon-chip">${IC.shield}</div>
+        <div>
+          <div class="eyebrow">Hasil Kuis</div>
+          <h1>Host Management &amp; Setup</h1>
+        </div>
+      </div>
+
+      <div class="card result-hero">
+        <div class="ring" style="background:conic-gradient(${color} ${pct*3.6}deg, var(--background-2) 0deg);">
+          <div class="inner">
+            <div class="pct" style="color:${color};">${pct}%</div>
+            <div class="pctsub">${correct} / ${total} benar</div>
+          </div>
+        </div>
+        <h2>${pct>=60?'Kerja bagus!':'Tetap semangat!'}</h2>
+        <p class="rmsg">${msg}</p>
+      </div>
+
+      ${bdKeys.length>1?`<div class="breakdown">
+        ${bdKeys.map(k=>{const b=perLevel[k];const lv=LEVELS[k];
+          return `<div class="bd"><div class="bnum" style="color:${lv.color};">${b.c}/${b.t}</div><div class="blbl">${lv.name}</div></div>`;
+        }).join('')}
+      </div>`:''}
+
+      <div class="result-actions">
+        <button class="btn-primary" id="retry-btn">${IC.rotate} Ulangi Kuis</button>
+        <button class="btn-ghost" id="change-btn">${IC.home} Ganti Level</button>
+      </div>
+
+      <div class="review-head">Tinjau jawaban</div>
+      ${state.order.map((oi,posx)=>{
+        const q=state.pool[oi];
+        const yourL=state.answers[posx];
+        const ok=yourL===q.answer;
+        const yourText=(q.choices.find(c=>c.letter===yourL)||{}).text || '—';
+        const corText=(q.choices.find(c=>c.letter===q.answer)||{}).text || '';
+        return `<div class="card rev">
+          <div class="rq"><span class="rico" style="color:${ok?'var(--success)':'var(--danger)'};">${ok?IC.check:IC.x}</span>
+            <span>${posx+1}. ${esc(q.q)}</span></div>
+          <div class="rline"><span class="rk">Jawabanmu</span><span class="rv ${ok?'ok':'no'}">${yourL?yourL+') '+esc(yourText):'Tidak dijawab'}</span></div>
+          ${ok?'':`<div class="rline"><span class="rk">Benar</span><span class="rv ok">${q.answer}) ${esc(corText)}</span></div>`}
+          <div class="rex">${esc(q.explanation)}</div>
+        </div>`;
+      }).join('')}
+
+      <div class="result-actions">
+        <button class="btn-primary" id="retry-btn2">${IC.rotate} Ulangi Kuis</button>
+        <button class="btn-ghost" id="change-btn2">${IC.home} Ganti Level</button>
+      </div>
+    </div>`;
+
+  const retry=()=>{ buildPool(); state.hintShown=false; state.screen='quiz'; render(); window.scrollTo(0,0); };
+  const change=()=>{ state.screen='start'; state.hintShown=false; render(); window.scrollTo(0,0); };
+  document.getElementById('retry-btn').onclick=retry;
+  document.getElementById('retry-btn2').onclick=retry;
+  document.getElementById('change-btn').onclick=change;
+  document.getElementById('change-btn2').onclick=change;
+}
+
+/* ---------- keyboard ---------- */
+document.addEventListener('keydown',e=>{
+  if(state.screen!=='quiz') return;
+  const pos=state.current;
+  if(['1','2','3','4'].includes(e.key)){
+    const q=curQ(); const idx=+e.key-1;
+    if(q.choices[idx] && !state.revealed[pos]) selectChoice(q.choices[idx].letter);
+  } else if(['a','b','c','d','A','B','C','D'].includes(e.key)){
+    const L=e.key.toUpperCase(); const q=curQ();
+    if(q.choices.some(c=>c.letter===L) && !state.revealed[pos]) selectChoice(L);
+  } else if(e.key==='Enter'){
+    const nb=document.getElementById('next-btn'); const sb=document.getElementById('submit-btn');
+    if(nb){e.preventDefault();goNext();}
+    else if(sb && !sb.disabled){e.preventDefault();state.revealed[pos]=true;render();}
+  }
+});
+
+/* ---------- router ---------- */
+function render(){
+  if(state.screen==='start') renderStart();
+  else if(state.screen==='quiz') renderQuiz();
+  else renderResult();
+}
+render();
+</script>
+</body>
+</html>

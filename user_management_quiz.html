@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>User Management Quiz — CCFA</title>
+<link rel="preconnect" href="https://api.fontshare.com">
+<link href="https://api.fontshare.com/v2/css?f[]=satoshi@400,500,700,900&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --primary:#00AEEF; --primary-end:#660689;
+  --primary-gradient:linear-gradient(135deg,#00AEEF 0%,#660689 100%);
+  --primary-muted:rgba(0,174,239,0.08); --primary-muted-hover:rgba(0,174,239,0.14);
+  --background:#F8FAFC; --background-2:#F1F5F9;
+  --card:#FFFFFF; --card-hover:#F8FAFC; --card-border:#E2E8F0; --card-border-hover:#CBD5E1;
+  --foreground:#0F172A; --foreground-2:#334155; --muted:#64748B; --muted-2:#94A3B8;
+  --success:#10B981; --warning:#F59E0B; --danger:#EF4444;
+  --shadow-sm:0 1px 2px rgba(15,23,42,0.04);
+  --shadow-md:0 4px 16px rgba(15,23,42,0.08);
+  --radius-xl:12px; --radius-2xl:16px;
+  --font:'Satoshi','Inter',-apple-system,BlinkMacSystemFont,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{
+  font-family:var(--font);
+  background:var(--background);
+  color:var(--foreground);
+  -webkit-font-smoothing:antialiased;
+  line-height:1.5;
+  padding:24px 16px 64px;
+}
+.wrap{max-width:760px;margin:0 auto}
+.eyebrow{font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--primary)}
+
+/* ---------- Header ---------- */
+.app-head{display:flex;align-items:center;gap:12px;margin-bottom:22px}
+.chip{width:44px;height:44px;border-radius:var(--radius-xl);display:flex;align-items:center;justify-content:center;background:var(--primary-gradient);box-shadow:0 6px 18px rgba(0,174,239,0.28);flex-shrink:0}
+.chip svg{color:#fff}
+.app-head h1{font-size:22px;font-weight:800;letter-spacing:-.01em}
+.app-head p{font-size:13px;color:var(--muted);font-weight:500}
+
+/* ---------- Card ---------- */
+.card{background:var(--card);border:1px solid var(--card-border);border-radius:var(--radius-2xl);box-shadow:var(--shadow-sm)}
+.pad{padding:22px}
+
+/* ---------- Home ---------- */
+.hero-sub{font-size:14px;color:var(--foreground-2);margin-top:2px;line-height:1.6}
+.topics{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.topic{display:inline-flex;align-items:center;gap:7px;font-size:12px;font-weight:600;color:var(--foreground-2);background:var(--background-2);border:1px solid var(--card-border);padding:7px 12px;border-radius:9999px}
+.topic svg{color:var(--primary);width:14px;height:14px}
+
+.stat-row{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:20px}
+.stat{background:var(--card);border:1px solid var(--card-border);border-radius:var(--radius-2xl);padding:16px;text-align:center;transition:all .18s}
+.stat:hover{transform:translateY(-2px);box-shadow:var(--shadow-md);border-color:var(--card-border-hover)}
+.stat .num{font-size:26px;font-weight:800;background:var(--primary-gradient);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;line-height:1.1}
+.stat .lab{font-size:11px;font-weight:600;color:var(--muted);margin-top:4px;text-transform:uppercase;letter-spacing:.06em}
+
+.section-label{font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;margin:26px 0 10px}
+.seg{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.seg button{font-family:inherit;cursor:pointer;background:var(--card);border:1.5px solid var(--card-border);border-radius:var(--radius-xl);padding:11px 6px;font-size:13px;font-weight:600;color:var(--muted);transition:all .16s;display:flex;flex-direction:column;align-items:center;gap:3px}
+.seg button .c{font-size:11px;font-weight:600;color:var(--muted-2)}
+.seg button:hover{border-color:var(--card-border-hover);color:var(--foreground-2)}
+.seg button.on{border-color:var(--primary);background:var(--primary-muted);color:var(--primary)}
+.seg button.on .c{color:var(--primary)}
+
+.opt-row{display:flex;align-items:center;justify-content:space-between;margin-top:18px;padding:14px 16px;background:var(--background-2);border-radius:var(--radius-xl)}
+.opt-row .t{font-size:13px;font-weight:600;color:var(--foreground-2)}
+.opt-row .d{font-size:12px;color:var(--muted);font-weight:500}
+.switch{position:relative;width:44px;height:26px;flex-shrink:0}
+.switch input{opacity:0;width:0;height:0}
+.slider{position:absolute;inset:0;background:var(--card-border);border-radius:9999px;transition:.2s;cursor:pointer}
+.slider:before{content:"";position:absolute;height:20px;width:20px;left:3px;top:3px;background:#fff;border-radius:50%;transition:.2s;box-shadow:var(--shadow-sm)}
+.switch input:checked + .slider{background:var(--primary)}
+.switch input:checked + .slider:before{transform:translateX(18px)}
+
+/* ---------- Buttons ---------- */
+.btn{font-family:inherit;cursor:pointer;border:none;border-radius:var(--radius-xl);font-weight:600;font-size:14px;padding:12px 20px;transition:all .16s;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.btn-primary{background:var(--primary-gradient);color:#fff;box-shadow:0 2px 8px rgba(0,174,239,0.25)}
+.btn-primary:hover{opacity:.92;box-shadow:0 4px 14px rgba(0,174,239,0.32)}
+.btn-primary:active{transform:scale(.985)}
+.btn-primary:disabled{opacity:.5;cursor:not-allowed;box-shadow:none}
+.btn-ghost{background:var(--card);border:1.5px solid var(--card-border);color:var(--foreground-2);box-shadow:var(--shadow-sm)}
+.btn-ghost:hover{border-color:var(--card-border-hover);background:var(--card-hover)}
+.btn-full{width:100%}
+.btn-lg{padding:15px 22px;font-size:15px}
+
+/* ---------- Quiz ---------- */
+.qbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.qbar .meta{font-size:13px;font-weight:600;color:var(--muted)}
+.qbar .meta b{color:var(--foreground)}
+.progress{height:8px;background:var(--background-2);border-radius:9999px;overflow:hidden;margin-bottom:18px}
+.progress .fill{height:100%;background:var(--primary-gradient);border-radius:9999px;width:0;transition:width .4s cubic-bezier(.4,0,.2,1)}
+
+.badge{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:700;padding:5px 11px;border-radius:9999px;text-transform:uppercase;letter-spacing:.04em}
+.badge .dot{width:6px;height:6px;border-radius:50%}
+.b-easy{background:rgba(16,185,129,0.1);color:var(--success)} .b-easy .dot{background:var(--success)}
+.b-medium{background:rgba(245,158,11,0.12);color:var(--warning)} .b-medium .dot{background:var(--warning)}
+.b-hard{background:rgba(239,68,68,0.1);color:var(--danger)} .b-hard .dot{background:var(--danger)}
+
+.qhead{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
+.qscore{font-size:12px;font-weight:700;color:var(--muted)}
+.qscore b{color:var(--success)}
+.qtext{font-size:18px;font-weight:700;line-height:1.5;letter-spacing:-.01em;color:var(--foreground);margin-bottom:18px}
+
+.choices{display:flex;flex-direction:column;gap:10px}
+.choice{display:flex;align-items:center;gap:13px;text-align:left;font-family:inherit;cursor:pointer;background:var(--card);border:1.5px solid var(--card-border);border-radius:var(--radius-xl);padding:14px 15px;font-size:14.5px;font-weight:500;color:var(--foreground);transition:all .15s;width:100%;line-height:1.45}
+.choice:hover:not(.locked){border-color:var(--card-border-hover);background:var(--card-hover);transform:translateX(2px)}
+.choice .key{flex-shrink:0;width:30px;height:30px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;background:var(--background-2);color:var(--muted);transition:all .15s}
+.choice.sel{border-color:var(--primary);background:var(--primary-muted)}
+.choice.sel .key{background:var(--primary);color:#fff}
+.choice.locked{cursor:default}
+.choice .mark{margin-left:auto;flex-shrink:0;display:none}
+.choice.correct{border-color:var(--success);background:rgba(16,185,129,0.08)}
+.choice.correct .key{background:var(--success);color:#fff}
+.choice.correct .mark{display:flex;color:var(--success)}
+.choice.wrong{border-color:var(--danger);background:rgba(239,68,68,0.07)}
+.choice.wrong .key{background:var(--danger);color:#fff}
+.choice.wrong .mark{display:flex;color:var(--danger)}
+.choice.dim{opacity:.55}
+
+/* hint */
+.hint-wrap{margin-top:16px}
+.hint-btn{display:inline-flex;align-items:center;gap:7px;font-family:inherit;cursor:pointer;background:none;border:none;font-size:13px;font-weight:600;color:var(--warning);padding:4px 0}
+.hint-box{margin-top:10px;background:rgba(245,158,11,0.08);border:1px solid rgba(245,158,11,0.2);border-radius:var(--radius-xl);padding:13px 15px;font-size:13.5px;color:var(--foreground-2);display:flex;gap:10px;line-height:1.55}
+.hint-box svg{color:var(--warning);flex-shrink:0;margin-top:1px}
+
+/* explanation */
+.explain{margin-top:18px;border-radius:var(--radius-2xl);overflow:hidden;border:1px solid var(--card-border)}
+.explain .verdict{display:flex;align-items:center;gap:10px;padding:13px 16px;font-size:14px;font-weight:700}
+.explain .verdict.ok{background:rgba(16,185,129,0.1);color:var(--success)}
+.explain .verdict.no{background:rgba(239,68,68,0.09);color:var(--danger)}
+.explain .body{padding:16px;background:var(--background-2)}
+.explain .lbl{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);margin-bottom:6px}
+.explain .txt{font-size:14px;color:var(--foreground-2);line-height:1.6}
+.quote{margin-top:14px;border-left:3px solid var(--primary);background:var(--card);border-radius:0 10px 10px 0;padding:11px 14px;font-size:13px;color:var(--foreground-2);font-style:italic;line-height:1.55}
+.refs{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.ref{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;color:var(--primary);background:var(--primary-muted);border:1px solid rgba(0,174,239,0.2);padding:6px 11px;border-radius:9999px;text-decoration:none;transition:all .15s}
+.ref:hover{background:var(--primary-muted-hover)}
+.ref svg{width:13px;height:13px}
+
+.qactions{display:flex;gap:10px;margin-top:20px}
+.kbd-hint{text-align:center;font-size:11px;color:var(--muted-2);margin-top:14px;font-weight:500}
+.kbd{display:inline-block;background:var(--background-2);border:1px solid var(--card-border);border-radius:6px;padding:1px 6px;font-size:11px;font-weight:600;color:var(--muted);font-family:inherit}
+
+/* ---------- Results ---------- */
+.res-hero{text-align:center;padding:8px 0 6px}
+.ring{position:relative;width:150px;height:150px;margin:0 auto 6px}
+.ring svg{transform:rotate(-90deg)}
+.ring .pct{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.ring .pct .big{font-size:38px;font-weight:800;line-height:1;color:var(--foreground)}
+.ring .pct .sm{font-size:12px;font-weight:600;color:var(--muted);margin-top:2px}
+.res-title{font-size:20px;font-weight:800;margin-top:10px}
+.res-msg{font-size:14px;color:var(--muted);margin-top:4px;font-weight:500}
+.res-tag{display:inline-flex;align-items:center;gap:7px;margin-top:14px;font-size:13px;font-weight:700;padding:8px 16px;border-radius:9999px}
+.res-tag.pass{background:rgba(16,185,129,0.12);color:var(--success)}
+.res-tag.fail{background:rgba(245,158,11,0.14);color:var(--warning)}
+
+.bd-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:24px}
+.bd{border:1px solid var(--card-border);border-radius:var(--radius-2xl);padding:15px;text-align:center;background:var(--card)}
+.bd .h{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;margin-bottom:8px}
+.bd.easy .h{color:var(--success)} .bd.medium .h{color:var(--warning)} .bd.hard .h{color:var(--danger)}
+.bd .v{font-size:20px;font-weight:800;color:var(--foreground)}
+.bd .v span{font-size:13px;color:var(--muted-2);font-weight:600}
+.bd .tr{height:5px;border-radius:9999px;background:var(--background-2);margin-top:9px;overflow:hidden}
+.bd .tr i{display:block;height:100%;border-radius:9999px}
+.bd.easy .tr i{background:var(--success)} .bd.medium .tr i{background:var(--warning)} .bd.hard .tr i{background:var(--danger)}
+
+.review-h{font-size:14px;font-weight:700;color:var(--foreground);margin:28px 0 12px;display:flex;align-items:center;gap:8px}
+.rev{border:1px solid var(--card-border);border-radius:var(--radius-xl);margin-bottom:10px;overflow:hidden;background:var(--card)}
+.rev summary{list-style:none;cursor:pointer;padding:14px 16px;display:flex;align-items:flex-start;gap:12px;font-size:14px;font-weight:600;color:var(--foreground)}
+.rev summary::-webkit-details-marker{display:none}
+.rev .ic{flex-shrink:0;width:24px;height:24px;border-radius:7px;display:flex;align-items:center;justify-content:center;margin-top:1px}
+.rev .ic.ok{background:rgba(16,185,129,0.12);color:var(--success)}
+.rev .ic.no{background:rgba(239,68,68,0.1);color:var(--danger)}
+.rev .qn{flex:1;line-height:1.45;font-weight:600}
+.rev .chev{flex-shrink:0;color:var(--muted-2);transition:transform .2s;margin-top:2px}
+.rev[open] .chev{transform:rotate(90deg)}
+.rev .detail{padding:0 16px 16px 52px;font-size:13.5px;color:var(--foreground-2);line-height:1.6}
+.rev .ans-line{margin:4px 0;font-weight:600}
+.rev .ans-line .g{color:var(--success)} .rev .ans-line .r{color:var(--danger)}
+.rev .exp{margin-top:10px;padding-top:10px;border-top:1px dashed var(--card-border);color:var(--muted)}
+
+.res-actions{display:flex;gap:10px;margin-top:26px}
+
+/* ---------- misc ---------- */
+.hidden{display:none!important}
+.fade{animation:fade .35s ease}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.foot{text-align:center;font-size:11px;color:var(--muted-2);margin-top:28px;font-weight:500;line-height:1.6}
+@media(max-width:560px){
+  .stat-row,.bd-grid{grid-template-columns:1fr 1fr}
+  .seg{grid-template-columns:1fr 1fr}
+  .qtext{font-size:16.5px}
+  body{padding:18px 12px 48px}
+  .pad{padding:18px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="app-head">
+    <div class="chip"></div>
+    <div>
+      <div class="eyebrow">CrowdStrike CCFA</div>
+      <h1>User Management Quiz</h1>
+    </div>
+  </div>
+
+  <!-- ================= HOME ================= -->
+  <div id="home" class="fade">
+    <div class="card pad">
+      <p class="hero-sub">Test your knowledge of <b>Falcon user management</b> — role-based access control (RBAC), built-in roles, user provisioning, and API key management, aligned to the CrowdStrike Certified Falcon Administrator exam objectives.</p>
+      <div class="topics">
+        <span class="topic" data-ic="layers">RBAC &amp; least privilege</span>
+        <span class="topic" data-ic="users">Roles &amp; assignment</span>
+        <span class="topic" data-ic="key">API keys</span>
+        <span class="topic" data-ic="book">Audit logs</span>
+      </div>
+      <div class="stat-row">
+        <div class="stat"><div class="num" id="s-total">27</div><div class="lab">Questions</div></div>
+        <div class="stat"><div class="num">3</div><div class="lab">Levels</div></div>
+        <div class="stat"><div class="num">2</div><div class="lab">Sources</div></div>
+      </div>
+
+      <div class="section-label">Choose difficulty</div>
+      <div class="seg" id="seg"></div>
+
+      <div class="opt-row">
+        <div>
+          <div class="t">Shuffle questions</div>
+          <div class="d">Randomize the order each attempt</div>
+        </div>
+        <label class="switch"><input type="checkbox" id="shuffle" checked><span class="slider"></span></label>
+      </div>
+
+      <div id="best-line" class="d" style="text-align:center;margin-top:16px;color:var(--muted);font-size:12px;font-weight:600"></div>
+
+      <button class="btn btn-primary btn-full btn-lg" style="margin-top:16px" id="start">
+        Start quiz &nbsp;
+      </button>
+    </div>
+    <div class="foot">Content sourced from the CrowdStrike Falcon Administrator Deployment &amp; Management Guide and the official CCFA Certification Guide.</div>
+  </div>
+
+  <!-- ================= QUIZ ================= -->
+  <div id="quiz" class="hidden">
+    <div class="qbar">
+      <div class="meta">Question <b id="q-idx">1</b> of <b id="q-tot">10</b></div>
+      <div class="qscore">Score <b id="q-score">0</b></div>
+    </div>
+    <div class="progress"><div class="fill" id="q-fill"></div></div>
+
+    <div class="card pad" id="q-card">
+      <div class="qhead">
+        <span class="badge" id="q-badge"></span>
+      </div>
+      <div class="qtext" id="q-text"></div>
+      <div class="choices" id="q-choices"></div>
+
+      <div class="hint-wrap">
+        <button class="hint-btn" id="hint-btn"> Show hint</button>
+        <div class="hint-box hidden" id="hint-box"></div>
+      </div>
+
+      <div id="explain-slot"></div>
+
+      <div class="qactions">
+        <button class="btn btn-ghost" id="quit-btn">Quit</button>
+        <button class="btn btn-primary" style="flex:1" id="action-btn" disabled>Submit answer</button>
+      </div>
+      <div class="kbd-hint">Press <span class="kbd">1</span>–<span class="kbd">4</span> to choose · <span class="kbd">Enter</span> to continue</div>
+    </div>
+  </div>
+
+  <!-- ================= RESULTS ================= -->
+  <div id="results" class="hidden">
+    <div class="card pad">
+      <div class="res-hero">
+        <div class="ring">
+          <svg width="150" height="150" viewBox="0 0 150 150">
+            <defs>
+              <linearGradient id="rg" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#00AEEF"/><stop offset="100%" stop-color="#660689"/>
+              </linearGradient>
+            </defs>
+            <circle cx="75" cy="75" r="64" fill="none" stroke="var(--background-2)" stroke-width="12"/>
+            <circle id="ring-fg" cx="75" cy="75" r="64" fill="none" stroke="url(#rg)" stroke-width="12" stroke-linecap="round" stroke-dasharray="402" stroke-dashoffset="402"/>
+          </svg>
+          <div class="pct"><div class="big" id="r-pct">0%</div><div class="sm" id="r-frac">0 / 0</div></div>
+        </div>
+        <div class="res-title" id="r-title">Quiz complete</div>
+        <div class="res-msg" id="r-msg"></div>
+        <div id="r-tag"></div>
+      </div>
+
+      <div class="bd-grid" id="r-breakdown"></div>
+
+      <div class="review-h"> Review answers</div>
+      <div id="r-review"></div>
+
+      <div class="res-actions">
+        <button class="btn btn-ghost" id="r-home"> New quiz</button>
+        <button class="btn btn-primary" style="flex:1" id="r-retry">Retry this set</button>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+const QUIZ_DATA = [{"id": 1, "question": "What is the primary method Falcon uses to enforce the principle of least privilege for user access?", "choices": {"A": "Multi-Factor Authentication", "B": "Role-Based Access Control (RBAC)", "C": "IP Allowed Lists", "D": "API Key Management"}, "answer": "B", "hint": "It involves attaching permissions to specific roles and then assigning those roles to users.", "explanation": "Falcon utilizes Role-Based Access Control (RBAC) to ensure users only have the permissions necessary for their specific job functions. A Falcon Administrator determines the roles required for access to features and functionality based on desired permissions.", "source_quote": "Falcon uses Role-Based Access Control (RBAC) to enforce the principle of least privilege. 1 Determine roles required for access to features and functionality in the Falcon console. 2", "level": "easy", "source_idx": "1 2"}, {"id": 2, "question": "Which Falcon role provides full read, write, and configuration access across the entire management console?", "choices": {"A": "Security Analyst", "B": "Endpoint Manager", "C": "Falcon Administrator", "D": "RTR Active Responder"}, "answer": "C", "hint": "This role is the highest level of administrative access mentioned in the guide.", "explanation": "The Falcon Administrator role is designed for full administrative control, granting complete read, write, and configuration permissions across the Falcon platform.", "source_quote": "Falcon Administrator : Grants full read, write, and configuration access across the console.", "level": "easy", "source_idx": "1"}, {"id": 3, "question": "Which role should be assigned to a user who only needs to view detections, investigate incidents, and manage alerts?", "choices": {"A": "Falcon Administrator", "B": "Security Analyst", "C": "Endpoint Manager", "D": "Real Time Response (RTR) Active Responder"}, "answer": "B", "hint": "This role is focused on incident response rather than platform configuration or host management.", "explanation": "The Security Analyst role is tailored for monitoring and investigating security events without providing full administrative rights.", "source_quote": "Security Analyst : Allows viewing detections, investigating incidents, and managing alerts.", "level": "easy", "source_idx": "1"}, {"id": 4, "question": "According to the user creation steps, what is the final action required to send an email invitation to a new team member?", "choices": {"A": "Click Create User", "B": "Enter email address", "C": "Check role boxes", "D": "Click Save"}, "answer": "D", "hint": "This action occurs after entering contact details and selecting the required roles.", "explanation": "In the User Management interface, clicking 'Save' after configuring the user's details and roles triggers the automated email invitation.", "source_quote": "Click Save to send an email invitation.", "level": "easy", "source_idx": "1"}, {"id": 5, "question": "Where in the Falcon console should an administrator go to generate new credentials for external software or scripts?", "choices": {"A": "Host setup and management > User management", "B": "Support and resources > API clients and keys", "C": "Configuration > Rules", "D": "Dashboards > Reports"}, "answer": "B", "hint": "This area handles API security and client management.", "explanation": "To manage API keys and clients for external integrations, administrators must navigate to the 'API clients and keys' section under 'Support and resources'.", "source_quote": "Navigate to Support and resources > API clients and keys.", "level": "easy", "source_idx": "1"}, {"id": 6, "question": "What is the primary method for managing programmatic access to the Falcon platform as part of user administration?", "choices": {"A": "Creating static passwords", "B": "Managing API keys", "C": "Disabling detections", "D": "Configuring RFM"}, "answer": "B", "hint": "This involves keys used for external integrations and scripts.", "explanation": "User management in Falcon includes the administration of API keys to ensure secure programmatic access to the platform's features.", "source_quote": "1.3 Manage API keys", "level": "easy", "source_idx": "2"}, {"id": 7, "question": "Which of the following is a key responsibility of a CrowdStrike Certified Falcon Administrator regarding User Management?", "choices": {"A": "Installing physical hardware", "B": "Creating roles and assigning users to roles", "C": "Developing malware", "D": "Managing third-party ISP accounts"}, "answer": "B", "hint": "It involves the creation and assignment of permissions within the console.", "explanation": "A core objective for a Falcon Administrator is to create specific roles and assign users to those roles based on the permissions they need to perform their duties.", "source_quote": "Create roles and assign users to roles based on desired permissions", "level": "easy", "source_idx": "2"}, {"id": 8, "question": "To track and review user activity related to Real-Time Response (RTR), which log should an administrator monitor?", "choices": {"A": "Prevention Policy Logs", "B": "Sensor Update Logs", "C": "Falcon RTR audit logs", "D": "Quarantined File Logs"}, "answer": "C", "hint": "The name of the log is directly associated with the RTR feature.", "explanation": "Falcon provides specific RTR audit logs that allow administrators to track and review user activity performed during Real-Time Response sessions.", "source_quote": "track and review Falcon RTR audit logs in order to manage user activity", "level": "easy", "source_idx": "2"}, {"id": 9, "question": "True or False: A successful Falcon Administrator must understand how role-based permissions function within the platform.", "choices": {"A": "True", "B": "False", "C": "Only for sensor deployment", "D": "Only for API management"}, "answer": "A", "hint": "Permissions are a fundamental part of the administrator's profile.", "explanation": "According to the CCFA guide, a successful administrator understands user management and role-based permissions as a core competency.", "source_quote": "Understands user management and role-based permissions", "level": "easy", "source_idx": "2"}, {"id": 10, "question": "Which administrative role in the Falcon console provides comprehensive access, including full read, write, and configuration capabilities?", "choices": {"A": "Security Analyst", "B": "Endpoint Manager", "C": "Falcon Administrator", "D": "Real Time Response (RTR) Active Responder"}, "answer": "C", "hint": "This role is at the top of the RBAC hierarchy for the entire platform.", "explanation": "The Falcon Administrator role is designed to grant complete control over the Falcon platform, covering all aspects of console configuration and data management.", "source_quote": "Falcon Administrator : Grants full read, write, and configuration access across the console.", "level": "medium", "source_idx": "1"}, {"id": 11, "question": "Which of the following is a primary responsibility of a CrowdStrike Certified Falcon Administrator regarding user access?", "choices": {"A": "Managing physical data center security", "B": "Determining roles required for access to features and functionality", "C": "Writing low-level kernel drivers for sensors", "D": "Configuring local hardware firewalls"}, "answer": "B", "hint": "Think about Role-Based Access Control (RBAC) objectives.", "explanation": "According to the CCFA exam objectives, an administrator must be able to determine which roles are necessary for users to access specific features within the Falcon console.", "source_quote": "1.1 Determine roles required for access to features and functionality in the Falcon console", "level": "medium", "source_idx": "2"}, {"id": 12, "question": "In the context of User Management for the CCFA exam, what action follows the creation of roles?", "choices": {"A": "Installing the Falcon sensor", "B": "Configuring API exclusions", "C": "Assigning users to roles based on desired permissions", "D": "Creating custom IOA rules"}, "answer": "C", "hint": "The objective involves both role creation and user allocation.", "explanation": "The CCFA certification guide specifies that administrators are responsible for both creating roles and assigning users to those roles based on the permissions required.", "source_quote": "1.2 Create roles and assign users to roles based on desired permissions", "level": "medium", "source_idx": "2"}, {"id": 13, "question": "Which aspect of programmatic access is specifically listed under the User Management objective for the CCFA exam?", "choices": {"A": "Hardware firmware updates", "B": "Managing API keys", "C": "Kernel module signing", "D": "Physical token distribution"}, "answer": "B", "hint": "Look for the subtopic related to APIs in the User Management section.", "explanation": "Managing API keys is a core component of the User Management domain (Topic 1) in the CCFA exam scope.", "source_quote": "1.3 Manage API keys", "level": "medium", "source_idx": "2"}, {"id": 14, "question": "To ensure security when managing API keys, what action should an administrator take immediately after generating a new API client?", "choices": {"A": "Revoke the client", "B": "Define strict read/write scopes", "C": "Save the Client ID and Client Secret securely", "D": "Navigate to Host Setup"}, "answer": "C", "hint": "These credentials are often displayed only once and are essential for authentication.", "explanation": "CrowdStrike requires administrators to securely save the Client ID and Client Secret immediately upon creation, as they are used for external secure connections.", "source_quote": "Save the Client ID and Client Secret securely immediately.", "level": "medium", "source_idx": "1"}, {"id": 15, "question": "Which Falcon role is specifically required if a user needs to manage sensors, including downloading them and creating installation tokens?", "choices": {"A": "Falcon Administrator", "B": "Endpoint Manager", "C": "Security Analyst", "D": "RTR Admin"}, "answer": "B", "hint": "This role focuses on the lifecycle and maintenance of the sensor software itself.", "explanation": "The Endpoint Manager role is tailored for administrative tasks related to the health and deployment of sensors, such as token creation and host management.", "source_quote": "Endpoint Manager : Authorizes host management, sensor downloads, and installation token creation.", "level": "medium", "source_idx": "1"}, {"id": 16, "question": "Where in the Falcon console should an administrator go to modify or create new user accounts?", "choices": {"A": "Support and resources > API clients", "B": "Host setup and management > User management", "C": "Configuration > Policy management", "D": "Dashboards > User Activity"}, "answer": "B", "hint": "It is located under the main menu section dedicated to setup and administrative host tasks.", "explanation": "User management is a sub-section of Host setup and management where administrative accounts are provisioned.", "source_quote": "Go to Host setup and management > User management.", "level": "medium", "source_idx": "1"}, {"id": 17, "question": "When creating a new user in the Falcon console, what is the final step required to send the platform invitation?", "choices": {"A": "Click 'Create User'", "B": "Enter the email address", "C": "Select the role boxes", "D": "Click 'Save'"}, "answer": "D", "hint": "The invitation is triggered only after the configuration is finalized and stored.", "explanation": "After entering the user's details and selecting their roles, clicking 'Save' triggers the system to send an email invitation to the new user.", "source_quote": "Click Save to send an email invitation.", "level": "medium", "source_idx": "1"}, {"id": 18, "question": "An administrator needs to track user activities within the Falcon platform. Which specific log type is mentioned in the objectives for tracking Real-Time Response (RTR) activity?", "choices": {"A": "Sensor update logs", "B": "Windows Event Logs", "C": "Falcon RTR audit logs", "D": "Firewall drop logs"}, "answer": "C", "hint": "Consider how roles and policy settings relate to auditing user activity.", "explanation": "Administrators are expected to apply roles and track Falcon RTR audit logs to manage and review user activity effectively.", "source_quote": "track and review Falcon RTR audit logs in order to manage user activity", "level": "medium", "source_idx": "2"}, {"id": 19, "question": "According to the CCFA candidate requirements, what is a key area of understanding for successful User Management?", "choices": {"A": "Advanced SQL querying", "B": "Role-based permissions", "C": "Python scripting for automation", "D": "Router configuration"}, "answer": "B", "hint": "The guide lists this as the first competency for a successful administrator.", "explanation": "A successful CCFA understands user management and the application of role-based permissions to maintain security.", "source_quote": "Understands user management and role-based permissions", "level": "medium", "source_idx": "2"}, {"id": 20, "question": "An administrator needs to grant a user full read, write, and configuration access across the entire Falcon console. Which role must be assigned?", "choices": {"A": "Security Analyst", "B": "Real Time Response Admin", "C": "Falcon Administrator", "D": "API Client Manager"}, "answer": "C", "hint": "This is the highest level of administrative access within the platform.", "explanation": "The Falcon Administrator role is the most permissive role, granting comprehensive access to all configuration and read/write capabilities.", "source_quote": "Falcon Administrator : Grants full read, write, and configuration access across the console.", "level": "hard", "source_idx": "1"}, {"id": 21, "question": "Which Falcon role is required for a user to manage host inventory, download sensor installers, and generate installation tokens?", "choices": {"A": "Security Analyst", "B": "Falcon Administrator", "C": "Endpoint Manager", "D": "RTR Active Responder"}, "answer": "C", "hint": "This role focuses specifically on the lifecycle of the sensor and the management of the hosts themselves.", "explanation": "The Endpoint Manager role authorizes specific tasks related to host management, including downloading sensors and creating installation tokens.", "source_quote": "Endpoint Manager : Authorizes host management, sensor downloads, and installation token creation.", "level": "hard", "source_idx": "1"}, {"id": 22, "question": "When designing a role-based access control (RBAC) strategy in CrowdStrike Falcon, which specific objective involves determining the necessary permissions for console features?", "choices": {"A": "Determine prerequisites for sensor installation", "B": "Determine roles required for access to features and functionality", "C": "Configure workflows to respond to triggers", "D": "Manage quarantined files"}, "answer": "B", "hint": "This is the first sub-objective under User Management.", "explanation": "Objective 1.1 explicitly states that candidates must be able to determine roles required for access to features and functionality in the Falcon console.", "source_quote": "1.1 Determine roles required for access to features and functionality in the Falcon console", "level": "hard", "source_idx": "2"}, {"id": 23, "question": "A Falcon Administrator is tasked with creating custom roles for a new security operations center (SOC) team. Which CCFA objective directly covers the creation and assignment of these roles?", "choices": {"A": "1.1 Determine roles required", "B": "1.2 Create roles and assign users to roles", "C": "1.3 Manage API keys", "D": "5.3 Apply roles and policy settings"}, "answer": "B", "hint": "The objective covers both the creation and the assignment process.", "explanation": "Objective 1.2 focuses on the practical task of creating roles and then assigning users to those roles based on desired permissions.", "source_quote": "1.2 Create roles and assign users to roles based on desired permissions", "level": "hard", "source_idx": "2"}, {"id": 24, "question": "A security administrator needs to ensure that a specific user can only manage API keys within the Falcon platform. According to the CCFA exam objectives, which competency area must the administrator master to configure this correctly?", "choices": {"A": "Sensor Deployment", "B": "Policy Application", "C": "User Management", "D": "Host Management"}, "answer": "C", "hint": "Look at the exam objectives under section 1.3.", "explanation": "The CCFA exam objectives list the management of API keys under the 'User Management' domain (Objective 1.3).", "source_quote": "User Management... 1.3 Manage API keys", "level": "hard", "source_idx": "2"}, {"id": 25, "question": "What security principle does Falcon enforce through its use of Role-Based Access Control (RBAC)?", "choices": {"A": "Zero Trust Architecture", "B": "Defense in Depth", "C": "Principle of Least Privilege", "D": "Separation of Duties"}, "answer": "C", "hint": "This principle ensures users only have the minimum levels of access – or permissions – needed to perform their job functions.", "explanation": "Falcon uses RBAC specifically to enforce the principle of least privilege, ensuring users only have access to the features necessary for their roles.", "source_quote": "Falcon uses Role-Based Access Control (RBAC) to enforce the principle of least privilege.", "level": "hard", "source_idx": "1"}, {"id": 26, "question": "To secure external integrations like SIEMs, an administrator must generate API credentials. Which two items must be saved immediately as they cannot be retrieved later?", "choices": {"A": "Username and Password", "B": "CID and Maintenance Token", "C": "Client ID and Client Secret", "D": "API Scope and MD5 Hash"}, "answer": "C", "hint": "These are generated during the 'Create API client' process in the Support and resources section.", "explanation": "When creating a new API client for external software or scripts, the Client ID and Client Secret must be saved immediately to maintain security and connectivity.", "source_quote": "Save the Client ID and Client Secret securely immediately.", "level": "hard", "source_idx": "1"}, {"id": 27, "question": "When creating a new user in the Falcon console, what is the final step required to trigger the invitation email?", "choices": {"A": "Defining API scopes", "B": "Clicking 'Save'", "C": "Assigning a CID Token", "D": "Verifying the email address in Audit Logs"}, "answer": "B", "hint": "The process involves navigating to User Management, entering details, selecting roles, and then finalizing the action.", "explanation": "According to the User Management workflow, clicking 'Save' after selecting the required role boxes is what sends the email invitation to the new user.", "source_quote": "Click Save to send an email invitation.", "level": "hard", "source_idx": "1"}];
+const SOURCES = {"1": {"label": "CrowdStrike Falcon Administrator Deployment and Management Guide", "url": ""}, "2": {"label": "CCFA Certification Guide (PDF)", "url": "https://www.crowdstrike.com/content/dam/crowdstrike/marketing/en-us/documents/pdfs/crowdstrike-university/ccfa-certification-guide.pdf"}};
+
+/* ---------- inline lucide icons ---------- */
+const I = {
+  shield:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></svg>',
+  layers:'<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z"/><path d="m22 17.65-9.17 4.16a2 2 0 0 1-1.66 0L2 17.65"/><path d="m22 12.65-9.17 4.16a2 2 0 0 1-1.66 0L2 12.65"/></svg>',
+  users:'<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>',
+  key:'<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15.5 7.5 2.3 2.3a1 1 0 0 0 1.4 0l2.1-2.1a1 1 0 0 0 0-1.4L19 4"/><path d="m21 2-9.6 9.6"/><circle cx="7.5" cy="15.5" r="5.5"/></svg>',
+  book:'<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>',
+  arrow:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>',
+  bulb:'<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 14c.2-1 .7-1.7 1.5-2.5C17.7 10.2 18 9 18 8a6 6 0 0 0-12 0c0 1 .3 2.2 1.5 3.5.8.8 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/></svg>',
+  check:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>',
+  x:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>',
+  checkC:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.8 10A10 10 0 1 1 17 3.34"/><path d="m9 11 3 3L22 4"/></svg>',
+  xC:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m15 9-6 6"/><path d="m9 9 6 6"/></svg>',
+  ext:'<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg>',
+  rotate:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>',
+  list:'<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h13"/><path d="M8 12h13"/><path d="M8 18h13"/><path d="M3 6h.01"/><path d="M3 12h.01"/><path d="M3 18h.01"/></svg>',
+  chev:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>',
+  trophy:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>',
+  target:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>',
+};
+
+/* ---------- static icon injection ---------- */
+document.querySelector('.chip').innerHTML = I.shield;
+document.querySelectorAll('[data-ic]').forEach(function(e){
+  if(I[e.dataset.ic]) e.insertAdjacentHTML('afterbegin', I[e.dataset.ic]+' ');
+});
+
+/* ---------- state ---------- */
+const LEVELS = ['easy','medium','hard'];
+const LEVEL_LABEL = {easy:'Easy',medium:'Medium',hard:'Hard'};
+const BEST_KEY = 'ccfa_um_best_v1';
+let filter = 'all';
+let deck = [];
+let idx = 0;
+let selected = null;
+let answered = false;
+let score = 0;
+let log = [];
+
+const el = function(id){return document.getElementById(id);};
+const screens = {home:el('home'), quiz:el('quiz'), results:el('results')};
+function show(name){
+  Object.keys(screens).forEach(function(k){screens[k].classList.toggle('hidden', k!==name);});
+  const s = screens[name]; s.classList.remove('fade'); void s.offsetWidth; s.classList.add('fade');
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+/* ---------- home: segmented difficulty ---------- */
+function counts(){
+  const c = {all:QUIZ_DATA.length};
+  LEVELS.forEach(function(l){c[l]=QUIZ_DATA.filter(function(q){return q.level===l;}).length;});
+  return c;
+}
+function buildSeg(){
+  const c = counts();
+  const items = [['all','All'],['easy','Easy'],['medium','Medium'],['hard','Hard']];
+  el('seg').innerHTML = items.map(function(it){
+    const on = it[0]===filter ? ' on':'';
+    return '<button data-f="'+it[0]+'" class="'+on.trim()+'">'+it[1]+'<span class="c">'+c[it[0]]+' Q</span></button>';
+  }).join('');
+  el('seg').querySelectorAll('button').forEach(function(b){
+    b.onclick = function(){filter=b.dataset.f; buildSeg();};
+  });
+}
+function renderBest(){
+  let best = null;
+  try{best = JSON.parse(localStorage.getItem(BEST_KEY));}catch(e){}
+  el('best-line').innerHTML = best ? ('Best score: <b style="color:var(--primary)">'+best.pct+'%</b> ('+best.correct+'/'+best.total+')') : '';
+}
+
+/* ---------- start ---------- */
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function startQuiz(retry){
+  if(!retry){
+    deck = QUIZ_DATA.filter(function(q){return filter==='all'||q.level===filter;}).slice();
+    if(el('shuffle').checked) shuffle(deck);
+  }
+  idx=0; score=0; log=[]; selected=null; answered=false;
+  el('q-tot').textContent = deck.length;
+  show('quiz');
+  renderQuestion();
+}
+
+/* ---------- render question ---------- */
+function renderQuestion(){
+  const q = deck[idx];
+  selected=null; answered=false;
+  el('q-idx').textContent = idx+1;
+  el('q-score').textContent = score;
+  el('q-fill').style.width = (idx/deck.length*100)+'%';
+
+  const badge = el('q-badge');
+  badge.className = 'badge b-'+q.level;
+  badge.innerHTML = '<span class="dot"></span>'+LEVEL_LABEL[q.level];
+
+  el('q-text').textContent = q.question;
+
+  const order = ['A','B','C','D'].filter(function(k){return q.choices[k]!==undefined;});
+  el('q-choices').innerHTML = order.map(function(k){
+    return '<button class="choice" data-k="'+k+'"><span class="key">'+k+'</span><span class="ct">'+esc(q.choices[k])+'</span><span class="mark"></span></button>';
+  }).join('');
+  el('q-choices').querySelectorAll('.choice').forEach(function(b){
+    b.onclick = function(){ if(answered) return; pick(b.dataset.k); };
+  });
+
+  // hint
+  el('hint-box').classList.add('hidden');
+  el('hint-box').innerHTML = I.bulb + '<span>'+esc(q.hint)+'</span>';
+  const hb = el('hint-btn'); hb.classList.remove('hidden');
+  hb.innerHTML = I.bulb+' Show hint';
+  hb.onclick = function(){
+    const box = el('hint-box'); const hid = box.classList.toggle('hidden');
+    hb.innerHTML = I.bulb + (hid?' Show hint':' Hide hint');
+  };
+
+  el('explain-slot').innerHTML='';
+  const act = el('action-btn'); act.textContent='Submit answer'; act.disabled=true;
+  act.onclick = onAction;
+  el('q-card').classList.remove('fade'); void el('q-card').offsetWidth; el('q-card').classList.add('fade');
+}
+
+function pick(k){
+  selected=k;
+  el('q-choices').querySelectorAll('.choice').forEach(function(b){
+    b.classList.toggle('sel', b.dataset.k===k);
+  });
+  el('action-btn').disabled=false;
+}
+
+function submit(){
+  const q = deck[idx];
+  answered=true;
+  const correct = selected===q.answer;
+  if(correct) score++;
+  log.push({q:q, sel:selected, ok:correct});
+  el('q-score').textContent = score;
+
+  el('q-choices').querySelectorAll('.choice').forEach(function(b){
+    const k=b.dataset.k; b.classList.add('locked'); b.classList.remove('sel');
+    if(k===q.answer){b.classList.add('correct'); b.querySelector('.mark').innerHTML=I.check;}
+    else if(k===selected){b.classList.add('wrong'); b.querySelector('.mark').innerHTML=I.x;}
+    else{b.classList.add('dim');}
+  });
+  el('hint-btn').classList.add('hidden'); el('hint-box').classList.add('hidden');
+
+  // explanation
+  const refs = (q.source_idx||'').split(/\s+/).filter(Boolean).map(function(n){
+    const s = SOURCES[n]; if(!s) return '';
+    if(s.url) return '<a class="ref" href="'+s.url+'" target="_blank" rel="noopener">'+I.book+esc(s.label)+I.ext+'</a>';
+    return '<span class="ref" style="cursor:default">'+I.book+esc(s.label)+'</span>';
+  }).join('');
+  const quote = q.source_quote ? '<div class="quote">"'+esc(q.source_quote)+'"</div>' : '';
+  el('explain-slot').innerHTML =
+    '<div class="explain fade">'+
+      '<div class="verdict '+(correct?'ok':'no')+'">'+(correct?I.checkC+'Correct':I.xC+'Not quite — the answer is '+q.answer)+'</div>'+
+      '<div class="body">'+
+        '<div class="lbl">Explanation</div>'+
+        '<div class="txt">'+esc(q.explanation)+'</div>'+
+        quote+
+        (refs?'<div class="refs">'+refs+'</div>':'')+
+      '</div>'+
+    '</div>';
+
+  const act = el('action-btn');
+  act.textContent = (idx===deck.length-1) ? 'See results' : 'Next question';
+  act.disabled=false;
+}
+
+function onAction(){
+  if(!answered){ if(selected) submit(); }
+  else { next(); }
+}
+function next(){
+  if(idx===deck.length-1){ finish(); }
+  else { idx++; renderQuestion(); }
+}
+
+/* ---------- results ---------- */
+function finish(){
+  el('q-fill').style.width='100%';
+  const total = deck.length;
+  const pct = Math.round(score/total*100);
+  el('r-pct').textContent = pct+'%';
+  el('r-frac').textContent = score+' / '+total;
+
+  // ring animate
+  const C = 2*Math.PI*64;
+  const ring = el('ring-fg');
+  ring.style.strokeDasharray = C;
+  ring.style.strokeDashoffset = C;
+  ring.style.transition='none';
+  requestAnimationFrame(function(){
+    ring.style.transition='stroke-dashoffset 1s cubic-bezier(.4,0,.2,1)';
+    ring.style.strokeDashoffset = C*(1-pct/100);
+  });
+
+  const pass = pct>=70;
+  el('r-title').textContent = pass ? (pct===100?'Perfect score!':'Well done!') : 'Keep practicing';
+  el('r-msg').textContent = pass
+    ? 'You have a solid grasp of Falcon user management.'
+    : 'Review the explanations below and try again to reach 70%.';
+  el('r-tag').innerHTML = '<span class="res-tag '+(pass?'pass':'fail')+'">'+(pass?I.trophy+'Passing (≥70%)':I.target+'Below passing (70%)')+'</span>';
+
+  // breakdown
+  const bd = {};
+  LEVELS.forEach(function(l){bd[l]={c:0,t:0};});
+  log.forEach(function(e){bd[e.q.level].t++; if(e.ok)bd[e.q.level].c++;});
+  el('r-breakdown').innerHTML = LEVELS.filter(function(l){return bd[l].t>0;}).map(function(l){
+    const p = Math.round(bd[l].c/bd[l].t*100);
+    return '<div class="bd '+l+'"><div class="h">'+LEVEL_LABEL[l]+'</div><div class="v">'+bd[l].c+'<span>/'+bd[l].t+'</span></div><div class="tr"><i style="width:'+p+'%"></i></div></div>';
+  }).join('');
+
+  // review
+  el('r-review').innerHTML = log.map(function(e,i){
+    const q=e.q;
+    const yourTxt = q.choices[e.sel] ? (e.sel+') '+esc(q.choices[e.sel])) : '—';
+    const corrTxt = q.answer+') '+esc(q.choices[q.answer]);
+    return '<details class="rev">'+
+      '<summary><span class="ic '+(e.ok?'ok':'no')+'">'+(e.ok?I.check:I.x)+'</span>'+
+        '<span class="qn">'+esc(q.question)+'</span><span class="chev">'+I.chev+'</span></summary>'+
+      '<div class="detail">'+
+        (e.ok
+          ? '<div class="ans-line"><span class="g">Your answer: '+yourTxt+'</span></div>'
+          : '<div class="ans-line"><span class="r">Your answer: '+yourTxt+'</span></div><div class="ans-line"><span class="g">Correct: '+corrTxt+'</span></div>')+
+        '<div class="exp">'+esc(q.explanation)+'</div>'+
+      '</div>'+
+    '</details>';
+  }).join('');
+
+  // persist best
+  try{
+    const prev = JSON.parse(localStorage.getItem(BEST_KEY));
+    if(!prev || pct>prev.pct) localStorage.setItem(BEST_KEY, JSON.stringify({pct:pct,correct:score,total:total}));
+  }catch(e){}
+
+  show('results');
+}
+
+/* ---------- helpers ---------- */
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+
+/* ---------- keyboard ---------- */
+document.addEventListener('keydown', function(e){
+  if(screens.quiz.classList.contains('hidden')) return;
+  if(!answered){
+    const map={'1':0,'2':1,'3':2,'4':3};
+    if(e.key in map){
+      const keys=['A','B','C','D']; pick(keys[map[e.key]]); e.preventDefault();
+    } else if(['a','b','c','d'].includes(e.key.toLowerCase())){
+      pick(e.key.toUpperCase()); e.preventDefault();
+    } else if(e.key==='Enter' && selected){ submit(); e.preventDefault(); }
+  } else if(e.key==='Enter'){ next(); e.preventDefault(); }
+});
+
+/* ---------- wire up ---------- */
+el('start').innerHTML = 'Start quiz &nbsp;'+I.arrow;
+el('start').onclick = function(){startQuiz(false);};
+el('quit-btn').onclick = function(){ if(confirm('Quit this quiz and return home?')){ goHome(); } };
+el('r-home').innerHTML = I.rotate+' New quiz';
+el('r-home').onclick = goHome;
+el('r-retry').onclick = function(){startQuiz(true);};
+document.querySelector('.review-h').innerHTML = I.list+' Review answers';
+
+function goHome(){ buildSeg(); renderBest(); show('home'); }
+
+buildSeg();
+renderBest();
+</script>
+</body>
+</html>
