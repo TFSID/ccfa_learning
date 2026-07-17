@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Workflows & Policy Application Quiz — CCFA</title>
+<link rel="preconnect" href="https://api.fontshare.com">
+<link href="https://api.fontshare.com/v2/css?f[]=satoshi@400,500,700,900&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --primary:#00AEEF; --primary-end:#660689;
+  --primary-gradient:linear-gradient(135deg,#00AEEF 0%,#660689 100%);
+  --primary-muted:rgba(0,174,239,0.08); --primary-muted-hover:rgba(0,174,239,0.14);
+  --background:#F8FAFC; --background-2:#F1F5F9;
+  --card:#FFFFFF; --card-hover:#F8FAFC; --card-border:#E2E8F0; --card-border-hover:#CBD5E1;
+  --foreground:#0F172A; --foreground-2:#334155; --muted:#64748B; --muted-2:#94A3B8;
+  --success:#10B981; --warning:#F59E0B; --danger:#EF4444;
+  --shadow-sm:0 1px 2px rgba(15,23,42,0.04);
+  --shadow-md:0 4px 16px rgba(15,23,42,0.08);
+  --radius-xl:12px; --radius-2xl:16px;
+  --font:'Satoshi','Inter',-apple-system,BlinkMacSystemFont,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{font-family:var(--font);background:var(--background);color:var(--foreground);-webkit-font-smoothing:antialiased;line-height:1.5;padding:24px 16px 64px}
+.wrap{max-width:760px;margin:0 auto}
+.eyebrow{font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--primary)}
+
+.app-head{display:flex;align-items:center;gap:12px;margin-bottom:22px}
+.chip{width:44px;height:44px;border-radius:var(--radius-xl);display:flex;align-items:center;justify-content:center;background:var(--primary-gradient);box-shadow:0 6px 18px rgba(0,174,239,0.28);flex-shrink:0}
+.chip svg{color:#fff}
+.app-head h1{font-size:22px;font-weight:800;letter-spacing:-.01em}
+
+.card{background:var(--card);border:1px solid var(--card-border);border-radius:var(--radius-2xl);box-shadow:var(--shadow-sm)}
+.pad{padding:22px}
+
+.hero-sub{font-size:14px;color:var(--foreground-2);margin-top:2px;line-height:1.6}
+.topics{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.topic{display:inline-flex;align-items:center;gap:7px;font-size:12px;font-weight:600;color:var(--foreground-2);background:var(--background-2);border:1px solid var(--card-border);padding:7px 12px;border-radius:9999px}
+.topic svg{color:var(--primary);width:14px;height:14px}
+
+.stat-row{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:20px}
+.stat{background:var(--card);border:1px solid var(--card-border);border-radius:var(--radius-2xl);padding:16px;text-align:center;transition:all .18s}
+.stat:hover{transform:translateY(-2px);box-shadow:var(--shadow-md);border-color:var(--card-border-hover)}
+.stat .num{font-size:26px;font-weight:800;background:var(--primary-gradient);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;line-height:1.1}
+.stat .lab{font-size:11px;font-weight:600;color:var(--muted);margin-top:4px;text-transform:uppercase;letter-spacing:.06em}
+
+.section-label{font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;margin:26px 0 10px}
+.seg{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.seg button{font-family:inherit;cursor:pointer;background:var(--card);border:1.5px solid var(--card-border);border-radius:var(--radius-xl);padding:11px 6px;font-size:13px;font-weight:600;color:var(--muted);transition:all .16s;display:flex;flex-direction:column;align-items:center;gap:3px}
+.seg button .c{font-size:11px;font-weight:600;color:var(--muted-2)}
+.seg button:hover{border-color:var(--card-border-hover);color:var(--foreground-2)}
+.seg button.on{border-color:var(--primary);background:var(--primary-muted);color:var(--primary)}
+.seg button.on .c{color:var(--primary)}
+
+.opt-row{display:flex;align-items:center;justify-content:space-between;margin-top:18px;padding:14px 16px;background:var(--background-2);border-radius:var(--radius-xl)}
+.opt-row .t{font-size:13px;font-weight:600;color:var(--foreground-2)}
+.opt-row .d{font-size:12px;color:var(--muted);font-weight:500}
+.switch{position:relative;width:44px;height:26px;flex-shrink:0}
+.switch input{opacity:0;width:0;height:0}
+.slider{position:absolute;inset:0;background:var(--card-border);border-radius:9999px;transition:.2s;cursor:pointer}
+.slider:before{content:"";position:absolute;height:20px;width:20px;left:3px;top:3px;background:#fff;border-radius:50%;transition:.2s;box-shadow:var(--shadow-sm)}
+.switch input:checked + .slider{background:var(--primary)}
+.switch input:checked + .slider:before{transform:translateX(18px)}
+
+.btn{font-family:inherit;cursor:pointer;border:none;border-radius:var(--radius-xl);font-weight:600;font-size:14px;padding:12px 20px;transition:all .16s;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.btn-primary{background:var(--primary-gradient);color:#fff;box-shadow:0 2px 8px rgba(0,174,239,0.25)}
+.btn-primary:hover{opacity:.92;box-shadow:0 4px 14px rgba(0,174,239,0.32)}
+.btn-primary:active{transform:scale(.985)}
+.btn-primary:disabled{opacity:.5;cursor:not-allowed;box-shadow:none}
+.btn-ghost{background:var(--card);border:1.5px solid var(--card-border);color:var(--foreground-2);box-shadow:var(--shadow-sm)}
+.btn-ghost:hover{border-color:var(--card-border-hover);background:var(--card-hover)}
+.btn-full{width:100%}
+.btn-lg{padding:15px 22px;font-size:15px}
+
+.qbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.qbar .meta{font-size:13px;font-weight:600;color:var(--muted)}
+.qbar .meta b{color:var(--foreground)}
+.progress{height:8px;background:var(--background-2);border-radius:9999px;overflow:hidden;margin-bottom:18px}
+.progress .fill{height:100%;background:var(--primary-gradient);border-radius:9999px;width:0;transition:width .4s cubic-bezier(.4,0,.2,1)}
+
+.badge{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:700;padding:5px 11px;border-radius:9999px;text-transform:uppercase;letter-spacing:.04em}
+.badge .dot{width:6px;height:6px;border-radius:50%}
+.b-easy{background:rgba(16,185,129,0.1);color:var(--success)} .b-easy .dot{background:var(--success)}
+.b-medium{background:rgba(245,158,11,0.12);color:var(--warning)} .b-medium .dot{background:var(--warning)}
+.b-hard{background:rgba(239,68,68,0.1);color:var(--danger)} .b-hard .dot{background:var(--danger)}
+
+.qhead{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
+.qtext{font-size:18px;font-weight:700;line-height:1.5;letter-spacing:-.01em;color:var(--foreground);margin-bottom:18px}
+
+.choices{display:flex;flex-direction:column;gap:10px}
+.choice{display:flex;align-items:center;gap:13px;text-align:left;font-family:inherit;cursor:pointer;background:var(--card);border:1.5px solid var(--card-border);border-radius:var(--radius-xl);padding:14px 15px;font-size:14.5px;font-weight:500;color:var(--foreground);transition:all .15s;width:100%;line-height:1.5}
+.choice:hover:not(.locked){border-color:var(--card-border-hover);background:var(--card-hover);transform:translateX(2px)}
+.choice .key{flex-shrink:0;width:30px;height:30px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;background:var(--background-2);color:var(--muted);transition:all .15s;align-self:flex-start}
+.choice .ct{flex:1}
+.choice.sel{border-color:var(--primary);background:var(--primary-muted)}
+.choice.sel .key{background:var(--primary);color:#fff}
+.choice.locked{cursor:default}
+.choice .mark{margin-left:auto;flex-shrink:0;display:none;align-self:flex-start}
+.choice.correct{border-color:var(--success);background:rgba(16,185,129,0.08)}
+.choice.correct .key{background:var(--success);color:#fff}
+.choice.correct .mark{display:flex;color:var(--success)}
+.choice.wrong{border-color:var(--danger);background:rgba(239,68,68,0.07)}
+.choice.wrong .key{background:var(--danger);color:#fff}
+.choice.wrong .mark{display:flex;color:var(--danger)}
+.choice.dim{opacity:.55}
+
+.hint-wrap{margin-top:16px}
+.hint-btn{display:inline-flex;align-items:center;gap:7px;font-family:inherit;cursor:pointer;background:none;border:none;font-size:13px;font-weight:600;color:var(--warning);padding:4px 0}
+.hint-box{margin-top:10px;background:rgba(245,158,11,0.08);border:1px solid rgba(245,158,11,0.2);border-radius:var(--radius-xl);padding:13px 15px;font-size:13.5px;color:var(--foreground-2);display:flex;gap:10px;line-height:1.55}
+.hint-box svg{color:var(--warning);flex-shrink:0;margin-top:1px}
+
+.explain{margin-top:18px;border-radius:var(--radius-2xl);overflow:hidden;border:1px solid var(--card-border)}
+.explain .verdict{display:flex;align-items:center;gap:10px;padding:13px 16px;font-size:14px;font-weight:700}
+.explain .verdict.ok{background:rgba(16,185,129,0.1);color:var(--success)}
+.explain .verdict.no{background:rgba(239,68,68,0.09);color:var(--danger)}
+.explain .body{padding:16px;background:var(--background-2)}
+.explain .lbl{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);margin-bottom:6px}
+.explain .txt{font-size:14px;color:var(--foreground-2);line-height:1.6}
+.quote{margin-top:14px;border-left:3px solid var(--primary);background:var(--card);border-radius:0 10px 10px 0;padding:11px 14px;font-size:13px;color:var(--foreground-2);font-style:italic;line-height:1.55}
+.srcline{margin-top:14px;font-size:12px;color:var(--muted);line-height:1.7}
+.srcline .slbl{display:inline-flex;align-items:center;gap:6px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;font-size:10.5px;color:var(--muted-2);margin-right:6px;vertical-align:middle}
+.srcline .slbl svg{width:13px;height:13px;color:var(--muted-2)}
+.srcline a{color:var(--primary);text-decoration:none;font-weight:600}
+.srcline a:hover{text-decoration:underline}
+.srcline a svg{width:11px;height:11px;vertical-align:-1px;margin-left:2px}
+.srcline .sname{color:var(--foreground-2);font-weight:500}
+
+.qactions{display:flex;gap:10px;margin-top:20px}
+.kbd-hint{text-align:center;font-size:11px;color:var(--muted-2);margin-top:14px;font-weight:500}
+.kbd{display:inline-block;background:var(--background-2);border:1px solid var(--card-border);border-radius:6px;padding:1px 6px;font-size:11px;font-weight:600;color:var(--muted);font-family:inherit}
+
+.res-hero{text-align:center;padding:8px 0 6px}
+.ring{position:relative;width:150px;height:150px;margin:0 auto 6px}
+.ring svg{transform:rotate(-90deg)}
+.ring .pct{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.ring .pct .big{font-size:38px;font-weight:800;line-height:1;color:var(--foreground)}
+.ring .pct .sm{font-size:12px;font-weight:600;color:var(--muted);margin-top:2px}
+.res-title{font-size:20px;font-weight:800;margin-top:10px}
+.res-msg{font-size:14px;color:var(--muted);margin-top:4px;font-weight:500}
+.res-tag{display:inline-flex;align-items:center;gap:7px;margin-top:14px;font-size:13px;font-weight:700;padding:8px 16px;border-radius:9999px}
+.res-tag.pass{background:rgba(16,185,129,0.12);color:var(--success)}
+.res-tag.fail{background:rgba(245,158,11,0.14);color:var(--warning)}
+
+.bd-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:24px}
+.bd{border:1px solid var(--card-border);border-radius:var(--radius-2xl);padding:15px;text-align:center;background:var(--card)}
+.bd .h{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;margin-bottom:8px}
+.bd.easy .h{color:var(--success)} .bd.medium .h{color:var(--warning)} .bd.hard .h{color:var(--danger)}
+.bd .v{font-size:20px;font-weight:800;color:var(--foreground)}
+.bd .v span{font-size:13px;color:var(--muted-2);font-weight:600}
+.bd .tr{height:5px;border-radius:9999px;background:var(--background-2);margin-top:9px;overflow:hidden}
+.bd .tr i{display:block;height:100%;border-radius:9999px}
+.bd.easy .tr i{background:var(--success)} .bd.medium .tr i{background:var(--warning)} .bd.hard .tr i{background:var(--danger)}
+
+.review-h{font-size:14px;font-weight:700;color:var(--foreground);margin:28px 0 12px;display:flex;align-items:center;gap:8px}
+.rev{border:1px solid var(--card-border);border-radius:var(--radius-xl);margin-bottom:10px;overflow:hidden;background:var(--card)}
+.rev summary{list-style:none;cursor:pointer;padding:14px 16px;display:flex;align-items:flex-start;gap:12px;font-size:14px;font-weight:600;color:var(--foreground)}
+.rev summary::-webkit-details-marker{display:none}
+.rev .ic{flex-shrink:0;width:24px;height:24px;border-radius:7px;display:flex;align-items:center;justify-content:center;margin-top:1px}
+.rev .ic.ok{background:rgba(16,185,129,0.12);color:var(--success)}
+.rev .ic.no{background:rgba(239,68,68,0.1);color:var(--danger)}
+.rev .qn{flex:1;line-height:1.45;font-weight:600}
+.rev .chev{flex-shrink:0;color:var(--muted-2);transition:transform .2s;margin-top:2px}
+.rev[open] .chev{transform:rotate(90deg)}
+.rev .detail{padding:0 16px 16px 52px;font-size:13.5px;color:var(--foreground-2);line-height:1.6}
+.rev .ans-line{margin:4px 0;font-weight:600}
+.rev .ans-line .g{color:var(--success)} .rev .ans-line .r{color:var(--danger)}
+.rev .exp{margin-top:10px;padding-top:10px;border-top:1px dashed var(--card-border);color:var(--muted)}
+
+.res-actions{display:flex;gap:10px;margin-top:26px}
+
+.hidden{display:none!important}
+.fade{animation:fade .35s ease}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.foot{text-align:center;font-size:11px;color:var(--muted-2);margin-top:28px;font-weight:500;line-height:1.6}
+@media(max-width:560px){
+  .stat-row,.bd-grid{grid-template-columns:1fr 1fr}
+  .seg{grid-template-columns:1fr 1fr}
+  .qtext{font-size:16.5px}
+  body{padding:18px 12px 48px}
+  .pad{padding:18px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="app-head">
+    <div class="chip"></div>
+    <div>
+      <div class="eyebrow">CrowdStrike CCFA</div>
+      <h1>Workflows &amp; Policy Application</h1>
+    </div>
+  </div>
+
+  <!-- HOME -->
+  <div id="home" class="fade">
+    <div class="card pad">
+      <p class="hero-sub">Practice the CCFA <b>Workflows &amp; Policy Application</b> domain — Falcon Fusion workflow anatomy (<b>Triggers → Conditions → Actions</b>), policy precedence, network containment, RTR automation, and exclusions.</p>
+      <div class="topics">
+        <span class="topic" data-ic="workflow">Triggers → Conditions → Actions</span>
+        <span class="topic" data-ic="zap">Falcon Fusion automation</span>
+        <span class="topic" data-ic="layers">Policy precedence</span>
+        <span class="topic" data-ic="network">Containment &amp; RTR</span>
+      </div>
+      <div class="stat-row">
+        <div class="stat"><div class="num" id="s-total">53</div><div class="lab">Questions</div></div>
+        <div class="stat"><div class="num">3</div><div class="lab">Levels</div></div>
+        <div class="stat"><div class="num" id="s-src">9</div><div class="lab">Sources</div></div>
+      </div>
+
+      <div class="section-label">Choose difficulty</div>
+      <div class="seg" id="seg"></div>
+
+      <div class="opt-row">
+        <div>
+          <div class="t">Shuffle questions</div>
+          <div class="d">Randomize the order each attempt</div>
+        </div>
+        <label class="switch"><input type="checkbox" id="shuffle" checked><span class="slider"></span></label>
+      </div>
+
+      <div id="best-line" class="d" style="text-align:center;margin-top:16px;color:var(--muted);font-size:12px;font-weight:600"></div>
+
+      <button class="btn btn-primary btn-full btn-lg" style="margin-top:16px" id="start"></button>
+    </div>
+    <div class="foot">Scenario-based questions compiled from the CrowdStrike Falcon Administrator Deployment &amp; Management Guide, the official CCFA Certification Guide, and CCFA exam-prep study sets.</div>
+  </div>
+
+  <!-- QUIZ -->
+  <div id="quiz" class="hidden">
+    <div class="qbar">
+      <div class="meta">Question <b id="q-idx">1</b> of <b id="q-tot">10</b></div>
+      <div class="qscore" style="font-size:12px;font-weight:700;color:var(--muted)">Score <b id="q-score" style="color:var(--success)">0</b></div>
+    </div>
+    <div class="progress"><div class="fill" id="q-fill"></div></div>
+
+    <div class="card pad" id="q-card">
+      <div class="qhead"><span class="badge" id="q-badge"></span></div>
+      <div class="qtext" id="q-text"></div>
+      <div class="choices" id="q-choices"></div>
+
+      <div class="hint-wrap">
+        <button class="hint-btn" id="hint-btn"></button>
+        <div class="hint-box hidden" id="hint-box"></div>
+      </div>
+
+      <div id="explain-slot"></div>
+
+      <div class="qactions">
+        <button class="btn btn-ghost" id="quit-btn">Quit</button>
+        <button class="btn btn-primary" style="flex:1" id="action-btn" disabled>Submit answer</button>
+      </div>
+      <div class="kbd-hint">Press <span class="kbd">1</span>–<span class="kbd">4</span> to choose · <span class="kbd">Enter</span> to continue</div>
+    </div>
+  </div>
+
+  <!-- RESULTS -->
+  <div id="results" class="hidden">
+    <div class="card pad">
+      <div class="res-hero">
+        <div class="ring">
+          <svg width="150" height="150" viewBox="0 0 150 150">
+            <defs><linearGradient id="rg" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#00AEEF"/><stop offset="100%" stop-color="#660689"/></linearGradient></defs>
+            <circle cx="75" cy="75" r="64" fill="none" stroke="var(--background-2)" stroke-width="12"/>
+            <circle id="ring-fg" cx="75" cy="75" r="64" fill="none" stroke="url(#rg)" stroke-width="12" stroke-linecap="round" stroke-dasharray="402" stroke-dashoffset="402"/>
+          </svg>
+          <div class="pct"><div class="big" id="r-pct">0%</div><div class="sm" id="r-frac">0 / 0</div></div>
+        </div>
+        <div class="res-title" id="r-title">Quiz complete</div>
+        <div class="res-msg" id="r-msg"></div>
+        <div id="r-tag"></div>
+      </div>
+      <div class="bd-grid" id="r-breakdown"></div>
+      <div class="review-h"></div>
+      <div id="r-review"></div>
+      <div class="res-actions">
+        <button class="btn btn-ghost" id="r-home"></button>
+        <button class="btn btn-primary" style="flex:1" id="r-retry">Retry this set</button>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+const QUIZ_DATA = [{"id": 1, "level": "hard", "question": "An administrator needs to create a Falcon Fusion workflow that automatically isolates a host when a high-severity detection occurs on a system within the 'Executive' host group. What is the correct logical sequence for configuring this workflow components?", "choices": {"A": "Action: Network Containment -> Trigger: Detection -> Condition: Severity is High and Host Group is Executive", "B": "Trigger: Detection -> Condition: Severity is High and Host Group is Executive -> Action: Network Containment", "C": "Trigger: Incident -> Action: Network Containment -> Condition: Host Group is Executive", "D": "Condition: Severity is High -> Trigger: Audit Log -> Action: Slack Notification"}, "answer": "B", "hint": "Workflows always follow a linear progression: the event that starts it, the filters that narrow it down, and the task that is performed.", "explanation": "In Falcon Fusion, a workflow must start with a Trigger (the event, such as a Detection). This is followed by Conditions (logical parameters like severity or host group) to filter which events should proceed. Finally, the Action (such as Network Containment) is executed.", "source_quote": "Triggers: Starts automation based on specific events like an Incident, Detection... Conditions: Filters the trigger using logical parameters such as severity level... Actions: Executes automated operations like Network Containment", "refs": [{"label": "CrowdStrike Falcon Administrator Deployment and Management Guide", "url": ""}]}, {"id": 2, "level": "hard", "question": "A host is currently assigned to three different dynamic host groups, each with a different Prevention Policy. Policy A has a precedence of 10, Policy B has a precedence of 50, and Policy C has a precedence of 100. Which policy will the sensor enforce?", "choices": {"A": "Policy A, because lower numbers represent higher priority", "B": "Policy C, because higher priority policies override lower priority ones", "C": "All policies will be merged into a single effective policy", "D": "No policy will be applied until the conflict is manually resolved by an administrator"}, "answer": "B", "hint": "CrowdStrike uses a numerical hierarchy where the 'highest' value wins.", "explanation": "CrowdStrike policy precedence follows a hierarchy where higher priority policies override lower ones. In a scenario where a system belongs to multiple groups with conflicting policies, the policy with the highest rule precedence (in this case, Policy C at 100) is inherited.", "source_quote": "Policy Hierarchies: Higher priority policies override lower priority ones. Group Precedence: Systems in multiple groups inherit the policy with the highest rule precedence.", "refs": [{"label": "CrowdStrike Falcon Administrator Deployment and Management Guide", "url": ""}]}, {"id": 3, "level": "hard", "question": "A Windows server has recently updated its kernel, and the Falcon console now shows the host status as 'Reduced Functionality Mode' (RFM). What is the immediate operational impact on the sensor's operation?", "choices": {"A": "The sensor will stop streaming telemetry but maintain full prevention capabilities", "B": "The sensor will be automatically uninstalled to prevent system instability", "C": "Security protection is severely degraded, operating only with basic, limited features", "D": "The sensor will continue to function normally but will show a cosmetic error in the dashboard"}, "answer": "C", "hint": "RFM occurs when the sensor cannot fully hook into the operating system processes.", "explanation": "Reduced Functionality Mode (RFM) occurs when the host OS updates to a kernel version not yet supported by the installed sensor version. The impact is a severe degradation of security protections, as the sensor cannot perform deep inspection.", "source_quote": "The Impact: Security protection is severely degraded, operating only with basic, limited features. ... Occurs when the host OS updates to a new kernel version that the current, older sensor version does not recognize or support.", "refs": [{"label": "CrowdStrike Falcon Administrator Deployment and Management Guide", "url": ""}]}, {"id": 4, "level": "hard", "question": "A Falcon Administrator is tasked with creating a complex Falcon Fusion Workflow to automate incident response. The workflow needs to trigger on a high-severity detection, check if the host belongs to a specific 'Critical Servers' host group, and then perform a network containment. What are the three primary components required to configure this logic in the Falcon console?", "choices": {"A": "Triggers, Conditions, and Actions", "B": "Policies, Rules, and Groups", "C": "IOAs, IOCs, and Exclusions", "D": "Sensors, API Keys, and Roles"}, "answer": "A", "hint": "Think about the building blocks of an automated workflow that starts with an event and follows a logic path to a result.", "explanation": "In CrowdStrike Falcon Fusion, workflows are built using three core components: Triggers (the event that starts the workflow, such as a detection), Conditions (the logic or filters that determine if the workflow continues, such as checking a host group), and Actions (the task performed, such as network containment).", "source_quote": "8.1 Configure workflows to respond to defined triggers", "refs": [{"label": "CCFA Certification Guide (PDF)", "url": "https://www.crowdstrike.com/content/dam/crowdstrike/marketing/en-us/documents/pdfs/crowdstrike-university/ccfa-certification-guide.pdf"}]}, {"id": 5, "level": "hard", "question": "In a scenario where multiple prevention policies are assigned to a single host through various host group memberships, how does the Falcon platform determine which policy settings to apply to the sensor?", "choices": {"A": "The settings from the 'Default' policy are always applied first", "B": "The policy with the highest precedence (rank) is applied", "C": "All policies are merged, and the most restrictive settings win", "D": "The policy associated with the most recently joined host group takes effect"}, "answer": "B", "hint": "Consider how administrative 'ranking' or 'ordering' influences policy enforcement on the endpoint.", "explanation": "Falcon uses a precedence system where policies are ranked. If a host is a member of multiple groups with different policies, the policy with the highest precedence (closest to rank 1) is the one that the sensor follows. This is a fundamental aspect of policy application and group management.", "source_quote": "Determine the appropriate group assignment for endpoints and understand how this impacts the application of policies", "refs": [{"label": "CCFA Certification Guide (PDF)", "url": "https://www.crowdstrike.com/content/dam/crowdstrike/marketing/en-us/documents/pdfs/crowdstrike-university/ccfa-certification-guide.pdf"}]}, {"id": 6, "level": "hard", "question": "An administrator notices a host is in Reduced Functionality Mode (RFM). Upon investigation, the host is running a newly released Linux kernel version. What is the most likely workflow required to resolve this while maintaining security posture?", "choices": {"A": "Disable detections for the host", "B": "Reinstall the sensor with a 'Reduced' flag", "C": "Update the Sensor Update Policy to a version that supports the kernel", "D": "Place the host in a containment policy"}, "answer": "C", "hint": "RFM often occurs when there is a mismatch between the OS kernel and the sensor's capabilities.", "explanation": "RFM is frequently caused by kernel incompatibility. The administrative workflow to resolve this involves ensuring the sensor version assigned via the Sensor Update Policy is compatible with the operating system's current kernel. This falls under managing sensor update policy settings and troubleshooting sensors.", "source_quote": "Explain the impact of Reduced Functionality Mode (RFM) and why it might be caused ... Determine the appropriate sensor update policy settings", "refs": [{"label": "CCFA Certification Guide (PDF)", "url": "https://www.crowdstrike.com/content/dam/crowdstrike/marketing/en-us/documents/pdfs/crowdstrike-university/ccfa-certification-guide.pdf"}]}, {"id": 7, "level": "hard", "question": "A security administrator has an endpoint, 'FIN-SRV-01', which belongs to two different Host Groups. The 'Global Servers' group is assigned a Prevention Policy with a precedence of 10, while the 'Critical Finance' group is assigned a Prevention Policy with a precedence of 3. Which policy will be applied to the endpoint?", "choices": {"A": "The policy with precedence 10 because higher numbers indicate stronger protection", "B": "Both policies will merge, and the most restrictive settings will apply", "C": "The policy with precedence 3 will be applied", "D": "The default policy will be applied since there is a conflict between group assignments"}, "answer": "C", "hint": "In the Falcon console's hierarchy logic, lower numerical values represent higher priority.", "explanation": "CrowdStrike Falcon follows a 'Lower Number Wins' rule for policy precedence. If an endpoint is a member of multiple host groups with conflicting policies, the policy assigned a lower precedence number (e.g., 1 is higher priority than 10) will be the one enforced on the sensor.", "source_quote": "hukum emasnya adalah: Angka yang lebih kecil selalu menang. Jadi, Precedence 1 memiliki prioritas tertinggi. Dalam kasus tadi, kebijakan dari grup \"Critical Finance\" dengan Precedence 3 yang akan diterapkan ke server tersebut.", "refs": [{"label": "Simulasi Kuis CCFA Policy Application", "url": ""}]}, {"id": 8, "level": "hard", "question": "A development team reports that a specific build process is significantly delayed by the Falcon sensor's monitoring activities. The security team decides to completely stop the sensor from monitoring or recording any telemetry for that specific directory. Which feature should be configured in the Falcon console?", "choices": {"A": "Machine Learning (ML) Exclusion", "B": "Sensor Visibility Exclusion (SVE)", "C": "IOA Exclusion", "D": "Detection Exception"}, "answer": "B", "hint": "Consider which tool makes the sensor 'blind' to a folder versus just preventing a block.", "explanation": "Sensor Visibility Exclusions (SVE) are used to prevent the sensor from monitoring or recording any data for a specific file path. Unlike ML Exclusions, which only prevent blocking based on AI analysis but still maintain telemetry, SVE makes the sensor completely 'blind' to the activity in that path.", "source_quote": "SVE itu bikin sensor benar-benar \"buta\" terhadap folder tersebut. Jadi kalau sampai ada malware masuk ke situ, CrowdStrike nggak punya telemetri log-nya sama sekali.", "refs": [{"label": "Simulasi Kuis CCFA Policy Application", "url": ""}]}, {"id": 9, "level": "hard", "question": "A security admin has configured a new Prevention Policy with all 'Block' toggles enabled. However, after saving the policy, they notice that none of the target hosts are showing the new policy as active. What is the most likely cause for this issue?", "choices": {"A": "The sensor versions on the hosts are outdated and do not support the new policy", "B": "The policy has not been assigned to a Host Group", "C": "The global precedence rules have disabled the policy", "D": "The admin forgot to enable the 'Global Toggle' in the General Settings"}, "answer": "B", "hint": "Think about the necessary link between a set of rules (policy) and the targets (hosts).", "explanation": "In the Falcon console workflow, a policy is just a template of rules until it is assigned to a specific Host Group. Without being linked to a Host Group, the policy remains inactive and is not deployed to any endpoints.", "source_quote": "Sebuah kebijakan itu cuma sekadar \"dokumen aturan\" kalau belum di-assign alias ditugaskan ke sebuah Host Group. Jadi jawabannya sederhana: Kamu belum menetapkan kebijakan tersebut ke grup mana pun. Tanpa Host Group, policy itu nganggur.", "refs": [{"label": "Simulasi Kuis CCFA Policy Application", "url": ""}]}, {"id": 10, "level": "hard", "question": "An administrator needs to create a Falcon Fusion Workflow that triggers when a high-severity detection occurs on a specific host group, but notices the workflow isn't firing as expected for overlapping groups. According to Falcon's logic, how does Policy Precedence affect the enforcement of configurations when a host belongs to multiple groups?", "choices": {"A": "The configuration from the 'Default' policy is always applied first", "B": "The most restrictive policy across all assigned groups is automatically enforced", "C": "Policies are applied based on a defined rank or order of precedence where the highest-ranking policy 'wins'", "D": "Workflows ignore group-based precedence and apply to all matching triggers simultaneously"}, "answer": "C", "hint": "Think about how CrowdStrike resolves conflicts when a host is a member of multiple groups with different assigned policies.", "explanation": "In the CrowdStrike Falcon platform, specifically regarding Policy Precedence, when a host is part of multiple host groups with conflicting policies, the system does not merge them. Instead, it follows a strict hierarchy or ranking system. The policy assigned to the highest-ranking group (closest to the top of the list in the UI) is the one that 'wins' and is enforced on the sensor.", "source_quote": "kebijakan mana yang 'menang' jika ada konflik antar host group", "refs": [{"label": "Strategi Cepat Jawab Ujian CCFA", "url": ""}]}, {"id": 11, "level": "hard", "question": "A security engineer is designing a Falcon Fusion Workflow to automate host isolation via Real Time Response (RTR) when a specific Indicator of Attack (IOA) is detected. Which component within the workflow architecture defines the logic that must be met before an 'Action' like host isolation is executed?", "choices": {"A": "The Trigger", "B": "The Condition", "C": "The Sensor Visibility Exclusion", "D": "The Zero Trust Assessment Score"}, "answer": "B", "hint": "Consider the 'Triggers, Conditions, Actions' framework of Falcon Fusion.", "explanation": "Falcon Fusion Workflows operate on a Trigger-Condition-Action model. The 'Trigger' is the event that starts the process (e.g., a detection). The 'Condition' is the filtering logic or criteria that must be satisfied (e.g., Severity = Critical) before the workflow proceeds to the 'Action' (e.g., RTR isolation).", "source_quote": "Falcon Fusion Workflows (triggers, conditions, actions)", "refs": []}, {"id": 12, "level": "hard", "question": "In a scenario where a business-critical application is being blocked by a Machine Learning (ML) detection but is verified as a False Positive, which exclusion type should be used to allow the application to run while maintaining the highest level of sensor visibility for other activities?", "choices": {"A": "Sensor Visibility Exclusion (SVE)", "B": "Global IOA Exclusion", "C": "Machine Learning Exclusion (ML)", "D": "Real Time Response (RTR) Script"}, "answer": "C", "hint": "Focus on the specific mechanism that caused the block (ML) and the goal of maintaining visibility.", "explanation": "Machine Learning Exclusions (ML) are used specifically to prevent the ML engine from flagging or blocking known-safe files. Unlike Sensor Visibility Exclusions (SVE), which stop the sensor from monitoring a directory or process entirely, ML exclusions allow the sensor to continue monitoring for other suspicious behaviors (IOAs) while ignoring the specific false positive identified by the ML engine.", "source_quote": "perbedaan kapan harus menggunakan Sensor Visibility Exclusions (SVE), Machine Learning Exclusions (ML), atau IOA Exclusions", "refs": [{"label": "Strategi Cepat Jawab Ujian CCFA", "url": ""}]}, {"id": 13, "level": "hard", "question": "A security administrator needs to automate a response where a workstation is contained if a high-severity detection occurs, but only if the machine is not part of the 'Critical Servers' group. How should the Falcon Fusion workflow be structured to achieve this?", "choices": {"A": "Trigger: Detection; Action: Network Contain; Condition: Group Name equals Critical Servers", "B": "Trigger: Incident; Condition: Severity equals High AND Group Name not equal Critical Servers; Action: Network Contain", "C": "Trigger: Detection; Condition: Severity equals High AND Group Name not equal Critical Servers; Action: Network Contain", "D": "Trigger: Policy Change; Condition: Group Name not equal Critical Servers; Action: Isolate Host"}, "answer": "C", "hint": "Fusion workflows start with a trigger (Detection or Incident) and use conditions to filter specific attributes like severity and host groups before executing an action.", "explanation": "In Falcon Fusion, the workflow must start with a 'Detection' trigger for specific alerts. The logic requires a compound condition: first, the severity must be filtered (High), and second, the exclusion must be applied (Group Name not equal Critical Servers). Once these conditions are met, the 'Network Contain' action is executed.", "source_quote": "Fokus CCFA: Soal dirancang ketat pada konsep operasional nyata seperti hierarki Policy (Precedence)... arsitektur Real Time Response (RTR).", "refs": [{"label": "Simulasi Ujian CCFA Interaktif Berbasis Skenario", "url": ""}]}, {"id": 14, "level": "hard", "question": "An organization has a global 'Prevention Policy' assigned to all hosts. A specific 'DevOps' host group is assigned a more permissive policy. If a conflict arises where a DevOps machine is also manually added to a 'Strict' policy group, which policy will the sensor enforce based on CrowdStrike Policy Precedence rules?", "choices": {"A": "The Global Policy always takes precedence", "B": "The policy with the highest priority ranking in the policy list", "C": "The most restrictive policy regardless of ranking", "D": "The policy created most recently"}, "answer": "B", "hint": "CrowdStrike uses a top-down approach for policy enforcement in the management console.", "explanation": "Falcon policies follow a strict precedence rule based on their position in the policy list (ranking). The sensor evaluates policies from top to bottom; the first policy that matches the host's group membership is the one applied. Higher-ranked policies (closest to the top) override lower-ranked or global policies.", "source_quote": "penentuan hierarki kebijakan (policy precedence)... hierarki Policy (Precedence).", "refs": [{"label": "Simulasi Ujian CCFA Interaktif Berbasis Skenario", "url": ""}]}, {"id": 15, "level": "hard", "question": "During a troubleshooting session, a technician notices that a Fusion Workflow failed to trigger for a specific detection. Upon investigation, it is found that the detection was excluded via an ML Exclusion. Why did the workflow fail to initiate?", "choices": {"A": "Fusion workflows do not support ML-based triggers", "B": "Exclusions (SVE/ML) prevent the detection event from being generated, thus no trigger is sent to Fusion", "C": "The sensor was in 'Reduced Functionality Mode'", "D": "Workflows only trigger on manual analyst detections"}, "answer": "B", "hint": "Consider the order of operations between the sensor engine, exclusions, and the cloud-side Fusion engine.", "explanation": "When an ML or Sensor Visible Exclusion (SVE) is in place, the sensor suppresses the detection at the endpoint. Since a formal detection event is never recorded/generated in the Falcon console, the Fusion engine's 'Detection' trigger never receives the necessary input to start the workflow.", "source_quote": "Exception (SVE vs ML)... analisis eror saat deployment.", "refs": [{"label": "Simulasi Ujian CCFA Interaktif Berbasis Skenario", "url": ""}]}, {"id": 16, "level": "hard", "question": "A security administrator needs to automate a response when a 'High' severity detection occurs on a specific group of servers. The workflow must trigger an RTR script to isolate the host but only if the host is not part of the 'Critical_Infrastructure' group. According to Falcon Fusion logic, which configuration correctly implements this?", "choices": {"A": "Trigger: Detection Summary; Condition: Severity equals High AND Host Group Name NOT EQUAL Critical_Infrastructure; Action: Real Time Response Script", "B": "Trigger: Incident Update; Condition: Severity greater than Medium OR Host Group Name equals Critical_Infrastructure; Action: Network Containment", "C": "Trigger: Detection Summary; Condition: Severity equals High AND Host Group Name EQUAL Critical_Infrastructure; Action: Real Time Response Script", "D": "Trigger: Scheduled Search; Condition: Severity equals High; Action: Isolate Host"}, "answer": "A", "hint": "In Falcon Fusion, the workflow must start with a specific trigger event and use negative conditions to exclude specific host groups.", "explanation": "Falcon Fusion Workflows use triggers (Detection Summary), conditions (filters like Severity and Group membership), and actions (RTR). To prevent execution on a specific group, the 'NOT EQUAL' or negative operator must be used in the condition logic.", "source_quote": "Pembahasan Terperinci (Rationale) untuk memahami logika Policy Precedence, Exclusions, RTR, dan Sensor Operations di lingkungan platform Falcon.", "refs": [{"label": "Simulasi Use Case CCFA Interaktif", "url": ""}]}, {"id": 17, "level": "hard", "question": "When multiple Prevention Policies are assigned to a single host in a complex environment, how does the CrowdStrike Falcon platform determine which policy settings are enforced on the sensor?", "choices": {"A": "The policy with the highest numerical precedence value (e.g., 100) is applied", "B": "The policy with the lowest numerical precedence value (e.g., 1) is applied", "C": "Policies are merged, and the most restrictive setting from each is applied", "D": "The policy that was most recently created takes priority regardless of precedence number"}, "answer": "B", "hint": "Think about the hierarchy where the 'top' of the list in the UI usually has the lowest number.", "explanation": "CrowdStrike uses a numerical precedence system where the policy with the lowest number (closest to 1) is given the highest priority. If a host is a member of multiple groups with different policies, the one with the lowest precedence value is the 'winner' and is applied to the sensor.", "source_quote": "rangkuman logika inti (seperti hirarki kebijakan selalu menang yang angkanya paling kecil).", "refs": [{"label": "Simulasi Use Case CCFA Interaktif", "url": ""}]}, {"id": 18, "level": "hard", "question": "A Falcon administrator observes that an 'Action' in a Fusion Workflow failed to execute on several Linux hosts during an 'Offline' state. Which Sensor Operation characteristic is most likely responsible for this failure in a complex workflow execution?", "choices": {"A": "Fusion Workflows only support Windows sensors for RTR actions", "B": "Workflows require active cloud connectivity for the Fusion cloud engine to trigger actions on the sensor", "C": "Offline queuing for Fusion actions is limited to 24 hours", "D": "The sensor must be in 'Reduced Functionality Mode' to process offline triggers"}, "answer": "B", "hint": "Fusion is a cloud-native orchestrator; consider where the 'logic' lives vs. where the 'action' happens.", "explanation": "While the Falcon sensor provides protection offline via Machine Learning, Fusion Workflows are cloud-based. If a sensor is offline, the cloud-side trigger cannot communicate with the sensor to execute an Action (like an RTR script) until connectivity is restored, as the workflow logic resides in the Falcon Cloud.", "source_quote": "Keyword Highlighting... fokus pada akar masalah (contoh: \" Machine Learning \", \" Offline \", \" Automatically \").", "refs": [{"label": "Simulasi Use Case CCFA Interaktif", "url": ""}]}, {"id": 19, "level": "hard", "question": "In a Falcon Fusion workflow scenario, if multiple policies overlap for a single endpoint, which principle dictates the behavior of the Falcon Sensor?", "choices": {"A": "Alphabetical order of policy names", "B": "Policy Precedence rules", "C": "The policy with the most restrictive settings", "D": "Random selection by the sensor"}, "answer": "B", "hint": "Focus on how the system prioritizes overlapping configurations.", "explanation": "According to CCFA guidelines, understanding Policy Precedence is critical for determining which specific policy is applied to an endpoint when multiple policies are assigned or active.", "source_quote": "Logika Precedence : Saat mempraktikkan bagian \"Manajemen Kebijakan\", pastikan Anda benar-benar memahami mengapa satu kebijakan diterapkan dan yang lainnya diabaikan.", "refs": [{"label": "Persiapan CCFA dengan Todolist Interaktif", "url": ""}]}, {"id": 20, "level": "hard", "question": "When configuring a workflow that triggers a Network Containment action, what is the resulting connectivity state of the target endpoint?", "choices": {"A": "It can only communicate with the local gateway", "B": "It loses all network connectivity including the cloud", "C": "It can only communicate with the CrowdStrike Cloud", "D": "It remains fully connected but logs all traffic"}, "answer": "C", "hint": "Think about the safety mechanism of the Falcon sensor during isolation.", "explanation": "During Network Containment, the sensor isolates the endpoint from the general network to prevent lateral movement, while maintaining a secure line to the CrowdStrike Cloud for management.", "source_quote": "Ingat bahwa saat diisolasi, endpoint hanya bisa berkomunikasi dengan CrowdStrike Cloud.", "refs": [{"label": "Persiapan CCFA dengan Todolist Interaktif", "url": ""}]}, {"id": 21, "level": "hard", "question": "An administrator wants to stop a sensor from monitoring a specific directory entirely. Which exclusion type ensures the sensor does not see activity in that path?", "choices": {"A": "Machine Learning Exclusions", "B": "IOA Exclusions", "C": "Sensor Visibility Exclusions", "D": "Global Exclusions"}, "answer": "C", "hint": "Differentiate between 'ignoring the alert' and 'not seeing the path'.", "explanation": "Sensor Visibility Exclusions make the sensor 'blind' to specific paths, meaning no telemetry is sent, unlike Machine Learning exclusions which still send data.", "source_quote": "Sensor Visibility Exclusions membuat sensor benar-benar buta terhadap path tersebut.", "refs": [{"label": "Persiapan CCFA dengan Todolist Interaktif", "url": ""}]}, {"id": 22, "level": "hard", "question": "An administrator needs to configure a Falcon Fusion workflow to automate the containment of a host based on a high-severity detection. However, the workflow must only trigger if the host belongs to a specific static group and the detection occurs outside of business hours. Which combination of elements is required to achieve this logic with the highest precision?", "choices": {"A": "Trigger: Detection, Condition: Host Group and Time of Day, Action: Network Contain", "B": "Trigger: Schedule, Condition: Severity, Action: Isolate Host", "C": "Trigger: Incident, Condition: Host Type, Action: Real-Time Response", "D": "Trigger: Audit Log, Condition: User Role, Action: Containment"}, "answer": "A", "hint": "Focus on the workflow components: the 'Trigger' starts the process, 'Conditions' filter the scope, and 'Actions' are the final tasks.", "explanation": "In Falcon Fusion, a workflow starts with a Trigger (e.g., a Detection). To narrow down the scope (specific host group and time), Conditions must be applied. The desired outcome is an Action (Network Contain). Policy precedence ensures that more specific rules are evaluated before general ones.", "source_quote": "Falcon Fusion Workflows (triggers, conditions, actions)", "refs": [{"label": "Latihan CCFA: Manajemen Akses Falcon", "url": ""}]}, {"id": 23, "level": "hard", "question": "When managing sensor operations across multiple CID nodes, a conflict arises where two different prevention policies target the same host via different dynamic group assignments. According to Falcon's policy precedence rules, which policy will the sensor prioritize and apply?", "choices": {"A": "The policy with the highest numerical rank (highest precedence) assigned in the UI", "B": "The policy that was created most recently", "C": "The default global policy", "D": "The policy assigned to the dynamic group with the most members"}, "answer": "A", "hint": "Precedence is a numerical ranking system where '1' is the highest priority.", "explanation": "CrowdStrike Falcon uses a strict precedence order for policies. If a host belongs to multiple groups, the policy with the highest precedence (closest to 1) is applied, overriding all lower-ranked or default policies.", "source_quote": "Policy Precedence rules, and Sensor Operations", "refs": [{"label": "Latihan CCFA: Manajemen Akses Falcon", "url": ""}]}, {"id": 24, "level": "hard", "question": "A security engineer wants to create a Falcon Fusion workflow that sends a Slack notification only when a 'Critical' severity incident is detected and the host is not already 'contained'. Which specific condition logic must be configured to prevent redundant notifications?", "choices": {"A": "Condition: 'Detection Severity EQUAL TO Critical' AND 'Containment Status NOT EQUAL TO Contained'", "B": "Condition: 'Severity GREATER THAN High' OR 'Host Status EQUAL TO Isolated'", "C": "Condition: 'Event Type EQUAL TO Incident' AND 'Trigger EQUAL TO Manual'", "D": "Condition: 'Role EQUAL TO Administrator' AND 'Action EQUAL TO Notify'"}, "answer": "A", "hint": "Use boolean logic (AND) to ensure both requirements—severity and current containment state—are met before the action.", "explanation": "To avoid redundant alerts, the workflow needs a multi-variable condition. It must verify the severity level and use a negative filter on the containment status to ensure the action only fires for hosts requiring attention.", "source_quote": "Falcon Fusion Workflows (triggers, conditions, actions)", "refs": [{"label": "Latihan CCFA: Manajemen Akses Falcon", "url": ""}]}, {"id": 25, "level": "hard", "question": "An administrator needs to orchestrate a response where an incident in Falcon Fusion triggers a network containment only if the host's 'Criticality' tag is not 'Production'. If the 'Action' fails, a Slack notification must be sent to the SOC channel. Which workflow logic correctly implements this sequence?", "choices": {"A": "Trigger: Incident; Action: Network Contain; Condition: Host Tag != Production; On Failure: Slack Notification", "B": "Trigger: Incident; Condition: Host Tag != Production; Action: Network Contain; Sequential Action: Slack Notification", "C": "Trigger: Incident; Condition: Host Tag != Production; Action: Network Contain; On Failure: Slack Notification", "D": "Trigger: Incident; Action: Slack Notification; Condition: Action Status == Failed"}, "answer": "C", "hint": "Conditions must evaluate to true before an action is executed, and 'On Failure' paths are specific branch types in Falcon Fusion.", "explanation": "In Falcon Fusion, the workflow starts with a Trigger (Incident). To ensure the action only applies to non-production hosts, a Condition must be placed before the Action. The specific requirement for a notification only if the containment fails necessitates the use of the 'On Failure' branching logic attached to the 'Network Contain' action.", "source_quote": "Workflows; Rule Configuration; Policy Application", "refs": [{"label": "CCFA Exam Guide", "url": ""}]}, {"id": 26, "level": "hard", "question": "In a scenario where multiple Prevention Policies are assigned to a single host via different Dynamic Host Groups, how does the Falcon sensor determine which workflow-integrated policy takes precedence?", "choices": {"A": "The policy with the most restrictive settings is applied", "B": "The policy with the highest numerical precedence (closest to 1) is applied", "C": "The policy created most recently overrides older policies", "D": "The sensor aggregates all policies into a single effective policy"}, "answer": "B", "hint": "Precedence is a numerical value assigned during policy configuration.", "explanation": "CrowdStrike Falcon uses a strict precedence system for policies. Each policy is assigned a precedence number; when a host belongs to multiple groups with conflicting policies, the policy with the highest precedence (the lowest number, where 1 is the highest) is the one enforced by the sensor.", "source_quote": "Policy Application; Rule Configuration", "refs": [{"label": "CCFA Exam Guide", "url": ""}]}, {"id": 27, "level": "hard", "question": "A security engineer wants to automate the 'Real Time Response' (RTR) 'get' command across all hosts in a group when a high-severity detection occurs. Which 'Workflow' component is required to ensure the command only executes on Windows-based sensors?", "choices": {"A": "Trigger Filter based on Severity", "B": "Action: RTR Run Script", "C": "Condition: Sensor OS Platform", "D": "Policy Precedence rule for Windows"}, "answer": "C", "hint": "Think about how to filter the targets within the workflow execution path.", "explanation": "While the trigger initiates the workflow based on the detection severity, the 'Condition' component within the Falcon Fusion workflow builder allows for filtering based on host metadata, such as the OS Platform, ensuring that platform-specific actions (like certain RTR commands) only attempt execution on compatible sensors.", "source_quote": "Workflows; Sensor Deployment; Rule Configuration", "refs": [{"label": "CCFA Exam Guide", "url": ""}]}, {"id": 28, "level": "medium", "question": "A Falcon Administrator wants to automate an alert notification to a specific team whenever a critical incident occurs. In Falcon Fusion, which component is responsible for initiating this automation sequence based on the event?", "choices": {"A": "Conditions", "B": "Actions", "C": "Triggers", "D": "Looping"}, "answer": "C", "hint": "This component is the starting point of any automation based on events like Incidents, Detections, or Audit Logs.", "explanation": "In Falcon Fusion workflows, 'Triggers' are the starting points that initiate automation based on specific events such as an Incident, Detection, or Audit Log action.", "source_quote": "Triggers: Starts automation based on specific events like an Incident, Detection, or Audit Log action.", "refs": [{"label": "CrowdStrike Falcon Administrator Deployment and Management Guide", "url": ""}, {"label": "CCFA Certification Guide (PDF)", "url": "https://www.crowdstrike.com/content/dam/crowdstrike/marketing/en-us/documents/pdfs/crowdstrike-university/ccfa-certification-guide.pdf"}, {"label": "Strategi Cepat Jawab Ujian CCFA", "url": ""}, {"label": "Simulasi Ujian CCFA Interaktif Berbasis Skenario", "url": ""}, {"label": "Persiapan CCFA dengan Todolist Interaktif", "url": ""}, {"label": "CCFA Exam Guide", "url": ""}, {"label": "Simulasi Kuis CCFA Policy Application", "url": ""}, {"label": "Latihan CCFA: Manajemen Akses Falcon", "url": ""}]}, {"id": 29, "level": "medium", "question": "When building a Fusion Workflow to handle high-severity detections, the administrator needs to ensure the workflow only runs for hosts within the 'Production' host group. Which workflow element should be used to apply this filter?", "choices": {"A": "Triggers", "B": "Conditions", "C": "Actions", "D": "Sequencing"}, "answer": "B", "hint": "This element uses logical parameters like severity levels or specific host groups to filter the event.", "explanation": "Conditions act as filters for the trigger. They use logical parameters (AND/OR operators), such as severity level, tactics, or specific host groups, to determine if the workflow should proceed to the action phase.", "source_quote": "Conditions: Filters the trigger using logical parameters such as severity level, tactics, or specific host groups.", "refs": [{"label": "CrowdStrike Falcon Administrator Deployment and Management Guide", "url": ""}, {"label": "Strategi Cepat Jawab Ujian CCFA", "url": ""}, {"label": "Simulasi Ujian CCFA Interaktif Berbasis Skenario", "url": ""}, {"label": "Simulasi Use Case CCFA Interaktif", "url": ""}, {"label": "Persiapan CCFA dengan Todolist Interaktif", "url": ""}, {"label": "CCFA Exam Guide", "url": ""}, {"label": "Simulasi Kuis CCFA Policy Application", "url": ""}, {"label": "Latihan CCFA: Manajemen Akses Falcon", "url": ""}]}, {"id": 30, "level": "medium", "question": "An administrator is configuring a workflow to automatically mitigate threats (e.g., isolating a host). Which of the following is considered a valid 'Action' within a Falcon Fusion workflow?", "choices": {"A": "Incident Creation", "B": "Network Containment", "C": "Audit Log Generation", "D": "Detection Triggering"}, "answer": "B", "hint": "Actions are the automated operations executed after triggers and conditions are met.", "explanation": "Actions are the operations the workflow performs automatically. Examples include Network Containment, Slack/Teams notifications, Email alerts, or executing Real Time Response (RTR) scripts.", "source_quote": "Actions: Executes automated operations like Network Containment, Slack/Teams notifications, or Email alerts.", "refs": [{"label": "CrowdStrike Falcon Administrator Deployment and Management Guide", "url": ""}, {"label": "Strategi Cepat Jawab Ujian CCFA", "url": ""}, {"label": "Simulasi Ujian CCFA Interaktif Berbasis Skenario", "url": ""}, {"label": "Simulasi Use Case CCFA Interaktif", "url": ""}, {"label": "Persiapan CCFA dengan Todolist Interaktif", "url": ""}, {"label": "CCFA Exam Guide", "url": ""}, {"label": "Simulasi Kuis CCFA Policy Application", "url": ""}, {"label": "Latihan CCFA: Manajemen Akses Falcon", "url": ""}]}, {"id": 31, "level": "medium", "question": "In a complex Falcon Fusion workflow, what functionality allows an administrator to link multiple automated operations together or escalate notifications if a condition remains unmet?", "choices": {"A": "Logic Filtering", "B": "Trigger Sequencing", "C": "Looping & Sequencing", "D": "Dynamic Routing"}, "answer": "C", "hint": "This allows for the connection of multiple actions in a specific order.", "explanation": "Looping & Sequencing allows administrators to link multiple actions together, creating a chain of automated steps or escalation paths if an incident isn't resolved.", "source_quote": "Looping & Sequencing: Links multiple actions together to escalate notifications if an incident is not resolved.", "refs": [{"label": "CrowdStrike Falcon Administrator Deployment and Management Guide", "url": ""}]}, {"id": 32, "level": "medium", "question": "An administrator needs to ensure that an automated response occurs every time a high-severity detection is generated in the Falcon console. Which component of Section 8.1 in the CCFA exam objectives should they configure?", "choices": {"A": "Custom IOA Rules", "B": "Workflows", "C": "Sensor Update Policies", "D": "API Scopes"}, "answer": "B", "hint": "Look for the topic related to automated response triggers.", "explanation": "According to the CCFA Exam Objectives, Section 8 (Workflows) involves configuring workflows to respond to defined triggers, such as detections or incidents.", "source_quote": "Workflows 8.1 Configure workflows to respond to defined triggers", "refs": [{"label": "CCFA Certification Guide (PDF)", "url": "https://www.crowdstrike.com/content/dam/crowdstrike/marketing/en-us/documents/pdfs/crowdstrike-university/ccfa-certification-guide.pdf"}]}, {"id": 33, "level": "medium", "question": "When a Falcon Administrator is setting up an automated response to a security event, which section of the CCFA certification guide covers the configuration of these automated responses?", "choices": {"A": "Section 2: Sensor Deployment", "B": "Section 5: Policy Application", "C": "Section 7: Dashboards and Reports", "D": "Section 8: Workflows"}, "answer": "D", "hint": "Automated responses based on triggers are handled in the last section of the exam scope.", "explanation": "Section 8 of the CCFA Exam Scope is dedicated to Workflows, which includes the configuration and management of automated triggers and responses.", "source_quote": "Workflows", "refs": [{"label": "CCFA Certification Guide (PDF)", "url": "https://www.crowdstrike.com/content/dam/crowdstrike/marketing/en-us/documents/pdfs/crowdstrike-university/ccfa-certification-guide.pdf"}]}, {"id": 34, "level": "medium", "question": "While testing a workflow involving Network Containment, an administrator notices the endpoint can still reach the CrowdStrike Cloud. Why is this behavior expected?", "choices": {"A": "The workflow failed to trigger", "B": "Containment requires a manual reboot to block cloud traffic", "C": "Contained endpoints maintain communication with CrowdStrike Cloud for management", "D": "The condition logic was incorrect"}, "answer": "C", "hint": "Consider the essential communication needed for a security sensor to function even when isolated.", "explanation": "When an endpoint is in 'Network Containment', it is isolated from the rest of the network but remains able to communicate with the CrowdStrike Cloud to allow for remediation and management via the console.", "source_quote": "Ingat bahwa saat diisolasi, endpoint hanya bisa berkomunikasi dengan CrowdStrike Cloud.", "refs": [{"label": "Persiapan CCFA dengan Todolist Interaktif", "url": ""}]}, {"id": 35, "level": "medium", "question": "An administrator wants to set up a workflow that automatically adds a host to a specific 'Containment' Host Group if a 'Sensor Tampering' event is detected. Which of the following is required for the workflow to actually modify the host's status?", "choices": {"A": "Precedence level 1", "B": "A defined Action within the workflow", "C": "Sensor Visibility Exclusion", "D": "ML Exclusion toggle"}, "answer": "B", "hint": "Recall that a policy or workflow needs a specific instruction to perform a change on a target.", "explanation": "A workflow requires a defined Action to perform operations like changing host group membership, sending notifications, or performing isolation.", "source_quote": "Not in source", "refs": [{"label": "Simulasi Kuis CCFA Policy Application", "url": ""}]}, {"id": 36, "level": "easy", "question": "A security administrator needs to automate a response where a Slack notification is sent only when a High-severity detection occurs on a database server. In Falcon Fusion, which component is used to filter the trigger to ensure it only fires for specific severity levels and host groups?", "choices": {"A": "Actions", "B": "Triggers", "C": "Conditions", "D": "Sequencing"}, "answer": "C", "hint": "This component acts as a logical filter between the event and the execution.", "explanation": "In Falcon Fusion workflows, Conditions are used to filter triggers based on specific logical parameters such as severity level, tactics, or host groups to ensure the automation only runs under defined circumstances.", "source_quote": "Conditions: filters the trigger using logical parameters such as severity level, tactics, or specific host groups.", "refs": [{"label": "CrowdStrike Falcon Administrator Deployment and Management Guide", "url": ""}]}, {"id": 37, "level": "easy", "question": "A SOC team wants to build a workflow that starts immediately whenever a new Incident is created in the Falcon console. Which workflow element must be configured first to define the event that starts the automation?", "choices": {"A": "Conditions", "B": "Triggers", "C": "Actions", "D": "Audit Logs"}, "answer": "B", "hint": "Think of the 'event' that kicks off the process.", "explanation": "Triggers are the starting point of any Falcon Fusion workflow. They initiate automation based on specific events like Incidents, Detections, or Audit Log actions.", "source_quote": "Triggers: Starts automation based on specific events like an Incident, Detection, or Audit Log action.", "refs": [{"label": "CrowdStrike Falcon Administrator Deployment and Management Guide", "url": ""}]}, {"id": 38, "level": "easy", "question": "In a scenario where a detection is confirmed as malicious, the administrator wants the system to automatically isolate the host from the network and then notify the incident response team via email. What is the correct term for linking these multiple automated operations?", "choices": {"A": "Conditions", "B": "Triggers", "C": "Actions", "D": "Sequencing"}, "answer": "D", "hint": "This involves the order and connection of multiple steps.", "explanation": "Sequencing (and looping) allows administrators to link multiple actions together, creating a chain of automated responses such as containment followed by notification.", "source_quote": "Looping & Sequencing: Links multiple actions together to escalate notifications if an incident is not resolved.", "refs": [{"label": "CrowdStrike Falcon Administrator Deployment and Management Guide", "url": ""}]}, {"id": 39, "level": "easy", "question": "Which of the following is considered an 'Action' within a Falcon Fusion workflow when responding to a security event?", "choices": {"A": "Detecting a new process", "B": "Network Containment", "C": "High Severity Filter", "D": "Audit Log update"}, "answer": "B", "hint": "This is the 'doing' part of the workflow that changes the state of an endpoint or sends data.", "explanation": "Actions are the actual operations executed by the workflow. Examples include Network Containment, sending Slack/Teams notifications, or triggering email alerts.", "source_quote": "Actions: Executes automated operations like Network Containment, Slack/Teams notifications, or Email alerts.", "refs": [{"label": "CrowdStrike Falcon Administrator Deployment and Management Guide", "url": ""}]}, {"id": 40, "level": "easy", "question": "A security administrator needs to automate the process of sending an email notification to the SOC team whenever a high-severity detection occurs on a critical production server. Which component of Falcon Fusion should be configured first to initiate this automation?", "choices": {"A": "Action", "B": "Condition", "C": "Trigger", "D": "Sequencing"}, "answer": "C", "hint": "Look for the specific element that starts the automated process based on an event.", "explanation": "In Falcon Fusion workflows, a trigger is the specific event or incident that starts the workflow. To respond to a detection, the trigger must be defined to listen for that specific event type before any conditions or actions are processed.", "source_quote": "Workflows 8.1 Configure workflows to respond to defined triggers", "refs": [{"label": "CCFA Certification Guide (PDF)", "url": "https://www.crowdstrike.com/content/dam/crowdstrike/marketing/en-us/documents/pdfs/crowdstrike-university/ccfa-certification-guide.pdf"}]}, {"id": 41, "level": "easy", "question": "In a scenario where a workflow must only execute if the detected file hash is not on a known allowlist, which workflow element is used to evaluate this specific criteria after the trigger has fired?", "choices": {"A": "Action", "B": "Condition", "C": "Sensor Update Policy", "D": "Trigger"}, "answer": "B", "hint": "This element acts as a filter to determine if the next step should proceed.", "explanation": "Conditions are used within Falcon Fusion workflows to provide logic and filtering. They evaluate the data provided by the trigger to determine if the subsequent actions should be executed based on specific attributes like file hashes or host groups.", "source_quote": "Workflows... Configure workflows to respond to defined triggers", "refs": [{"label": "CCFA Certification Guide (PDF)", "url": "https://www.crowdstrike.com/content/dam/crowdstrike/marketing/en-us/documents/pdfs/crowdstrike-university/ccfa-certification-guide.pdf"}]}, {"id": 42, "level": "easy", "question": "A Falcon administrator wants to automate the containment of a host immediately after a critical alert is verified through workflow logic. Which part of the workflow represents the actual task of containing the host?", "choices": {"A": "Trigger", "B": "Condition", "C": "Action", "D": "Audit Log"}, "answer": "C", "hint": "Think about the step that performs a change or executes a command in the environment.", "explanation": "Actions are the steps in a workflow that perform tasks, such as containing a host, sending a notification, or updating a ticket. This is the 'outcome' phase of the automation logic.", "source_quote": "Workflows... Workflows section of the CrowdStrike Falcon platform", "refs": [{"label": "CCFA Certification Guide (PDF)", "url": "https://www.crowdstrike.com/content/dam/crowdstrike/marketing/en-us/documents/pdfs/crowdstrike-university/ccfa-certification-guide.pdf"}]}, {"id": 43, "level": "easy", "question": "An administrator needs to ensure that when a high-severity detection occurs on a critical server, the Falcon Fusion workflow automatically triggers a Real Time Response (RTR) script to collect volatile memory. What is the correct sequence to configure this automation?", "choices": {"A": "Trigger: Schedule; Condition: Host Group; Action: RTR Script", "B": "Trigger: Detection; Condition: Severity is High; Action: RTR Script", "C": "Trigger: Incident; Condition: Sensor Version; Action: Email Notification", "D": "Trigger: Audit Event; Condition: File Path; Action: Network Containment"}, "answer": "B", "hint": "The workflow must start from a specific detection event and filter by severity before executing a response command.", "explanation": "Falcon Fusion logic follows a Trigger-Condition-Action sequence. In this scenario, the 'Detection' trigger initiates the process, the 'Severity is High' condition ensures only critical events are processed, and the 'RTR Script' action performs the technical response.", "source_quote": "Soal dirancang ketat pada konsep operasional nyata seperti... arsitektur Real Time Response (RTR).", "refs": [{"label": "Simulasi Ujian CCFA Interaktif Berbasis Skenario", "url": ""}]}, {"id": 44, "level": "easy", "question": "When a new workflow is created to handle policy precedence conflicts, which component of Falcon Fusion is responsible for defining the specific criteria that a detection must meet before an action is taken?", "choices": {"A": "The Trigger", "B": "The Action", "C": "The Condition", "D": "The Sequencing"}, "answer": "C", "hint": "Think about the logic gate that filters out events based on attributes like severity or platform.", "explanation": "Conditions act as filters within a Falcon Fusion workflow, allowing administrators to define granular criteria (such as policy hierarchy or host attributes) that must be satisfied before the workflow proceeds to the action phase.", "source_quote": "penentuan hierarki kebijakan (policy precedence), atau analisis eror saat deployment.", "refs": [{"label": "Simulasi Ujian CCFA Interaktif Berbasis Skenario", "url": ""}]}, {"id": 45, "level": "easy", "question": "An administrator wants to automate the containment of a host following a suspicious activity detection. In Falcon Fusion, what is the role of the 'Action' block in this workflow?", "choices": {"A": "To define the event that starts the workflow", "B": "To execute the response task, such as Network Containment", "C": "To evaluate the severity of the alert", "D": "To schedule the workflow for a later time"}, "answer": "B", "hint": "The Action is the 'output' or the result of the workflow logic.", "explanation": "Actions are the final step in a standard workflow sequence where the platform performs a task on the target system or integrated tool, such as isolating a host or sending a notification.", "source_quote": "konsep operasional nyata seperti... arsitektur Real Time Response (RTR).", "refs": [{"label": "Simulasi Ujian CCFA Interaktif Berbasis Skenario", "url": ""}]}, {"id": 46, "level": "easy", "question": "When an endpoint is automatically isolated via a Falcon Fusion workflow action, what is the primary restriction placed on its communication?", "choices": {"A": "It can only talk to the local DNS", "B": "It can only communicate with the CrowdStrike Cloud", "C": "It has no network access at all", "D": "It can only access the internal company intranet"}, "answer": "B", "hint": "Think about the 'Network Containment' status.", "explanation": "Network containment restricts an endpoint's communication so that it can only reach the CrowdStrike Cloud, preventing lateral movement while allowing administrative remediation.", "source_quote": "saat diisolasi, endpoint hanya bisa berkomunikasi dengan CrowdStrike Cloud.", "refs": [{"label": "Persiapan CCFA dengan Todolist Interaktif", "url": ""}]}, {"id": 47, "level": "easy", "question": "An administrator wants to automate the process of isolating a host immediately after a high-severity detection is confirmed by the sensor. Which component of Falcon Fusion Workflows serves as the starting point for this automation logic?", "choices": {"A": "Conditions", "B": "Triggers", "C": "Actions", "D": "Sequencing"}, "answer": "B", "hint": "Look for the element that initiates the workflow execution.", "explanation": "In Falcon Fusion, a Trigger is the specific event (such as a detection) that initiates the workflow. Actions are the resulting tasks, and Conditions provide logic filters.", "source_quote": "Workflows... specifically covering triggers", "refs": [{"label": "Persiapan CCFA dengan Todolist Interaktif", "url": ""}, {"label": "CCFA Exam Guide", "url": ""}, {"label": "Strategi Cepat Jawab Ujian CCFA", "url": ""}, {"label": "Simulasi Use Case CCFA Interaktif", "url": ""}, {"label": "Simulasi Kuis CCFA Policy Application", "url": ""}]}, {"id": 48, "level": "easy", "question": "A security team wants to ensure that an automated workflow only executes if the affected host belongs to the 'Critical Servers' host group. Which workflow element is responsible for this filtering logic?", "choices": {"A": "Triggers", "B": "Actions", "C": "Conditions", "D": "Triggers and Actions"}, "answer": "C", "hint": "This element acts as a gatekeeper to check if certain criteria are met.", "explanation": "Conditions are used within a workflow to evaluate specific criteria (like host group membership or severity) before proceeding to the next step or action.", "source_quote": "specifically covering... conditions", "refs": [{"label": "Persiapan CCFA dengan Todolist Interaktif", "url": ""}, {"label": "CCFA Exam Guide", "url": ""}, {"label": "Strategi Cepat Jawab Ujian CCFA", "url": ""}, {"label": "Simulasi Use Case CCFA Interaktif", "url": ""}, {"label": "Simulasi Kuis CCFA Policy Application", "url": ""}, {"label": "Latihan CCFA: Manajemen Akses Falcon", "url": ""}]}, {"id": 49, "level": "easy", "question": "After a workflow trigger has been activated and the conditions have been satisfied, the administrator needs to perform a specific task like 'Update Detection Status'. What is this execution step called?", "choices": {"A": "Trigger", "B": "Sequence", "C": "Action", "D": "Filter"}, "answer": "C", "hint": "This represents the actual work or operation performed by the platform.", "explanation": "Actions are the operations performed by the workflow engine once the trigger and conditions are processed, such as sending emails, isolating hosts, or modifying detection statuses.", "source_quote": "Workflows... specifically covering... actions", "refs": [{"label": "CCFA Exam Guide", "url": ""}, {"label": "Strategi Cepat Jawab Ujian CCFA", "url": ""}, {"label": "Simulasi Use Case CCFA Interaktif", "url": ""}, {"label": "Latihan CCFA: Manajemen Akses Falcon", "url": ""}]}, {"id": 50, "level": "easy", "question": "When designing a workflow that involves multiple steps, such as first isolating a host and then creating a ticket in ServiceNow, which concept describes the order and logical flow of these events?", "choices": {"A": "Sequencing", "B": "Triggering", "C": "Branching", "D": "Nesting"}, "answer": "A", "hint": "Consider the arrangement of tasks in a specific order.", "explanation": "Sequencing refers to the linear or branched order in which actions and conditions are executed within a Falcon Fusion workflow to ensure tasks happen in the correct priority.", "source_quote": "Workflows... specifically covering... sequencing", "refs": [{"label": "CCFA Exam Guide", "url": ""}, {"label": "Strategi Cepat Jawab Ujian CCFA", "url": ""}, {"label": "Simulasi Kuis CCFA Policy Application", "url": ""}]}, {"id": 51, "level": "easy", "question": "A security administrator needs to automate a response where an Slack notification is sent only after a specific detection occurs and a host's 'Containment Status' is confirmed as 'Contained'. Which component within Falcon Fusion Workflows should be used to validate the containment status before the action?", "choices": {"A": "Trigger", "B": "Condition", "C": "Action", "D": "Sequencing"}, "answer": "B", "hint": "This element acts as a filter or a logic gate between the trigger and the final action.", "explanation": "In Falcon Fusion workflows, 'Conditions' are used to define specific criteria (like containment status) that must be met after a 'Trigger' (the detection) occurs but before an 'Action' (the Slack notification) is executed.", "source_quote": "Not in source", "refs": [{"label": "Simulasi Kuis CCFA Policy Application", "url": ""}]}, {"id": 52, "level": "easy", "question": "A security analyst needs to automate a response when a high-severity alert is detected. The workflow should first check if the host belongs to a critical group before isolating it. What sequence of Falcon Fusion components should be configured?", "choices": {"A": "Action -> Condition -> Trigger", "B": "Trigger -> Condition -> Action", "C": "Trigger -> Action -> Condition", "D": "Condition -> Trigger -> Action"}, "answer": "B", "hint": "Workflow logic starts with an event, followed by filters, and ends with a task.", "explanation": "In Falcon Fusion workflows, the sequence must begin with a 'Trigger' (the event), followed by a 'Condition' (to filter specific criteria like host groups), and finally an 'Action' (the automated task like network isolation).", "source_quote": "Not in source", "refs": [{"label": "Latihan CCFA: Manajemen Akses Falcon", "url": ""}]}, {"id": 53, "level": "easy", "question": "When designing a workflow to notify a Slack channel only if a detection involves a specific malware family, which element is used to evaluate the malware family name?", "choices": {"A": "Trigger", "B": "Action", "C": "Condition", "D": "Hub"}, "answer": "C", "hint": "This element acts as a logical filter.", "explanation": "A 'Condition' allows the administrator to set specific criteria (logic) that must be met for the workflow to proceed to the next step, such as filtering for a specific malware family.", "source_quote": "Not in source", "refs": [{"label": "Latihan CCFA: Manajemen Akses Falcon", "url": ""}]}];
+
+const I = {
+  workflow:'<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="8" height="8" x="3" y="3" rx="2"/><path d="M7 11v4a2 2 0 0 0 2 2h4"/><rect width="8" height="8" x="13" y="13" rx="2"/></svg>',
+  zap:'<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z"/></svg>',
+  layers:'<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z"/><path d="m22 17.65-9.17 4.16a2 2 0 0 1-1.66 0L2 17.65"/><path d="m22 12.65-9.17 4.16a2 2 0 0 1-1.66 0L2 12.65"/></svg>',
+  network:'<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="16" y="16" width="6" height="6" rx="1"/><rect x="2" y="16" width="6" height="6" rx="1"/><rect x="9" y="2" width="6" height="6" rx="1"/><path d="M5 16v-3a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v3"/><path d="M12 12V8"/></svg>',
+  head:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="8" height="8" x="3" y="3" rx="2"/><path d="M7 11v4a2 2 0 0 0 2 2h4"/><rect width="8" height="8" x="13" y="13" rx="2"/></svg>',
+  bulb:'<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 14c.2-1 .7-1.7 1.5-2.5C17.7 10.2 18 9 18 8a6 6 0 0 0-12 0c0 1 .3 2.2 1.5 3.5.8.8 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/></svg>',
+  check:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>',
+  x:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>',
+  checkC:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.8 10A10 10 0 1 1 17 3.34"/><path d="m9 11 3 3L22 4"/></svg>',
+  xC:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m15 9-6 6"/><path d="m9 9 6 6"/></svg>',
+  book:'<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>',
+  ext:'<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg>',
+  rotate:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>',
+  list:'<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h13"/><path d="M8 12h13"/><path d="M8 18h13"/><path d="M3 6h.01"/><path d="M3 12h.01"/><path d="M3 18h.01"/></svg>',
+  chev:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>',
+  arrow:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>',
+  trophy:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>',
+  target:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>',
+};
+
+document.querySelector('.chip').innerHTML = I.head;
+document.querySelectorAll('[data-ic]').forEach(function(e){ if(I[e.dataset.ic]) e.insertAdjacentHTML('afterbegin', I[e.dataset.ic]+' '); });
+
+const LEVELS=['easy','medium','hard'];
+const LEVEL_LABEL={easy:'Easy',medium:'Medium',hard:'Hard'};
+const BEST_KEY='ccfa_wf_best_v1';
+let filter='all', deck=[], idx=0, selected=null, answered=false, score=0, log=[];
+
+const el=function(id){return document.getElementById(id);};
+const screens={home:el('home'),quiz:el('quiz'),results:el('results')};
+function show(name){
+  Object.keys(screens).forEach(function(k){screens[k].classList.toggle('hidden',k!==name);});
+  const s=screens[name]; s.classList.remove('fade'); void s.offsetWidth; s.classList.add('fade');
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+
+function counts(){const c={all:QUIZ_DATA.length};LEVELS.forEach(function(l){c[l]=QUIZ_DATA.filter(function(q){return q.level===l;}).length;});return c;}
+function buildSeg(){
+  const c=counts();
+  const items=[['all','All'],['easy','Easy'],['medium','Medium'],['hard','Hard']];
+  el('seg').innerHTML=items.map(function(it){
+    return '<button data-f="'+it[0]+'" class="'+(it[0]===filter?'on':'')+'">'+it[1]+'<span class="c">'+c[it[0]]+' Q</span></button>';
+  }).join('');
+  el('seg').querySelectorAll('button').forEach(function(b){b.onclick=function(){filter=b.dataset.f;buildSeg();};});
+}
+function renderBest(){
+  let best=null; try{best=JSON.parse(localStorage.getItem(BEST_KEY));}catch(e){}
+  el('best-line').innerHTML=best?('Best score: <b style="color:var(--primary)">'+best.pct+'%</b> ('+best.correct+'/'+best.total+')'):'';
+}
+
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function startQuiz(retry){
+  if(!retry){
+    deck=QUIZ_DATA.filter(function(q){return filter==='all'||q.level===filter;}).slice();
+    if(el('shuffle').checked) shuffle(deck);
+  }
+  idx=0;score=0;log=[];selected=null;answered=false;
+  el('q-tot').textContent=deck.length;
+  show('quiz'); renderQuestion();
+}
+
+function renderQuestion(){
+  const q=deck[idx]; selected=null; answered=false;
+  el('q-idx').textContent=idx+1; el('q-score').textContent=score;
+  el('q-fill').style.width=(idx/deck.length*100)+'%';
+  const badge=el('q-badge'); badge.className='badge b-'+q.level; badge.innerHTML='<span class="dot"></span>'+LEVEL_LABEL[q.level];
+  el('q-text').textContent=q.question;
+  const order=['A','B','C','D'].filter(function(k){return q.choices[k]!==undefined;});
+  el('q-choices').innerHTML=order.map(function(k){
+    return '<button class="choice" data-k="'+k+'"><span class="key">'+k+'</span><span class="ct">'+esc(q.choices[k])+'</span><span class="mark"></span></button>';
+  }).join('');
+  el('q-choices').querySelectorAll('.choice').forEach(function(b){b.onclick=function(){if(!answered)pick(b.dataset.k);};});
+  el('hint-box').classList.add('hidden'); el('hint-box').innerHTML=I.bulb+'<span>'+esc(q.hint)+'</span>';
+  const hb=el('hint-btn'); hb.classList.remove('hidden'); hb.innerHTML=I.bulb+' Show hint';
+  hb.onclick=function(){const hid=el('hint-box').classList.toggle('hidden'); hb.innerHTML=I.bulb+(hid?' Show hint':' Hide hint');};
+  el('explain-slot').innerHTML='';
+  const act=el('action-btn'); act.textContent='Submit answer'; act.disabled=true; act.onclick=onAction;
+  el('q-card').classList.remove('fade'); void el('q-card').offsetWidth; el('q-card').classList.add('fade');
+}
+function pick(k){
+  selected=k;
+  el('q-choices').querySelectorAll('.choice').forEach(function(b){b.classList.toggle('sel',b.dataset.k===k);});
+  el('action-btn').disabled=false;
+}
+function refsHtml(refs){
+  if(!refs||!refs.length) return '';
+  const parts=refs.map(function(r){
+    if(r.url) return '<a href="'+r.url+'" target="_blank" rel="noopener">'+esc(r.label)+I.ext+'</a>';
+    return '<span class="sname">'+esc(r.label)+'</span>';
+  });
+  return '<div class="srcline"><span class="slbl">'+I.book+'Sources</span>'+parts.join('<span style="color:var(--muted-2)"> · </span>')+'</div>';
+}
+function submit(){
+  const q=deck[idx]; answered=true;
+  const correct=selected===q.answer; if(correct)score++;
+  log.push({q:q,sel:selected,ok:correct}); el('q-score').textContent=score;
+  el('q-choices').querySelectorAll('.choice').forEach(function(b){
+    const k=b.dataset.k; b.classList.add('locked'); b.classList.remove('sel');
+    if(k===q.answer){b.classList.add('correct'); b.querySelector('.mark').innerHTML=I.check;}
+    else if(k===selected){b.classList.add('wrong'); b.querySelector('.mark').innerHTML=I.x;}
+    else{b.classList.add('dim');}
+  });
+  el('hint-btn').classList.add('hidden'); el('hint-box').classList.add('hidden');
+  const quote=q.source_quote?'<div class="quote">"'+esc(q.source_quote)+'"</div>':'';
+  el('explain-slot').innerHTML=
+    '<div class="explain fade">'+
+      '<div class="verdict '+(correct?'ok':'no')+'">'+(correct?I.checkC+'Correct':I.xC+'Not quite — the answer is '+q.answer)+'</div>'+
+      '<div class="body"><div class="lbl">Explanation</div><div class="txt">'+esc(q.explanation)+'</div>'+quote+refsHtml(q.refs)+'</div>'+
+    '</div>';
+  const act=el('action-btn'); act.textContent=(idx===deck.length-1)?'See results':'Next question'; act.disabled=false;
+}
+function onAction(){ if(!answered){ if(selected)submit(); } else next(); }
+function next(){ if(idx===deck.length-1)finish(); else {idx++;renderQuestion();} }
+
+function finish(){
+  el('q-fill').style.width='100%';
+  const total=deck.length, pct=Math.round(score/total*100);
+  el('r-pct').textContent=pct+'%'; el('r-frac').textContent=score+' / '+total;
+  const C=2*Math.PI*64, ring=el('ring-fg');
+  ring.style.strokeDasharray=C; ring.style.strokeDashoffset=C; ring.style.transition='none';
+  requestAnimationFrame(function(){ring.style.transition='stroke-dashoffset 1s cubic-bezier(.4,0,.2,1)'; ring.style.strokeDashoffset=C*(1-pct/100);});
+  const pass=pct>=70;
+  el('r-title').textContent=pass?(pct===100?'Perfect score!':'Well done!'):'Keep practicing';
+  el('r-msg').textContent=pass?'You have a strong grasp of Falcon Fusion workflows and policy application.':'Review the explanations below and try again to reach 70%.';
+  el('r-tag').innerHTML='<span class="res-tag '+(pass?'pass':'fail')+'">'+(pass?I.trophy+'Passing (≥70%)':I.target+'Below passing (70%)')+'</span>';
+  const bd={}; LEVELS.forEach(function(l){bd[l]={c:0,t:0};});
+  log.forEach(function(e){bd[e.q.level].t++; if(e.ok)bd[e.q.level].c++;});
+  el('r-breakdown').innerHTML=LEVELS.filter(function(l){return bd[l].t>0;}).map(function(l){
+    const p=Math.round(bd[l].c/bd[l].t*100);
+    return '<div class="bd '+l+'"><div class="h">'+LEVEL_LABEL[l]+'</div><div class="v">'+bd[l].c+'<span>/'+bd[l].t+'</span></div><div class="tr"><i style="width:'+p+'%"></i></div></div>';
+  }).join('');
+  el('r-review').innerHTML=log.map(function(e){
+    const q=e.q;
+    const yourTxt=q.choices[e.sel]?(e.sel+') '+esc(q.choices[e.sel])):'—';
+    const corrTxt=q.answer+') '+esc(q.choices[q.answer]);
+    return '<details class="rev"><summary><span class="ic '+(e.ok?'ok':'no')+'">'+(e.ok?I.check:I.x)+'</span>'+
+      '<span class="qn">'+esc(q.question)+'</span><span class="chev">'+I.chev+'</span></summary>'+
+      '<div class="detail">'+
+        (e.ok?'<div class="ans-line"><span class="g">Your answer: '+yourTxt+'</span></div>'
+             :'<div class="ans-line"><span class="r">Your answer: '+yourTxt+'</span></div><div class="ans-line"><span class="g">Correct: '+corrTxt+'</span></div>')+
+        '<div class="exp">'+esc(q.explanation)+'</div></div></details>';
+  }).join('');
+  try{const prev=JSON.parse(localStorage.getItem(BEST_KEY)); if(!prev||pct>prev.pct)localStorage.setItem(BEST_KEY,JSON.stringify({pct:pct,correct:score,total:total}));}catch(e){}
+  show('results');
+}
+
+document.addEventListener('keydown',function(e){
+  if(screens.quiz.classList.contains('hidden'))return;
+  if(!answered){
+    const map={'1':0,'2':1,'3':2,'4':3};
+    if(e.key in map){pick(['A','B','C','D'][map[e.key]]);e.preventDefault();}
+    else if(['a','b','c','d'].includes(e.key.toLowerCase())){pick(e.key.toUpperCase());e.preventDefault();}
+    else if(e.key==='Enter'&&selected){submit();e.preventDefault();}
+  } else if(e.key==='Enter'){next();e.preventDefault();}
+});
+
+// distinct source count for stat
+(function(){const set=new Set(); QUIZ_DATA.forEach(function(q){(q.refs||[]).forEach(function(r){set.add(r.label);});}); el('s-src').textContent=set.size;})();
+el('s-total').textContent=QUIZ_DATA.length;
+
+el('start').innerHTML='Start quiz &nbsp;'+I.arrow;
+el('start').onclick=function(){startQuiz(false);};
+el('quit-btn').onclick=function(){if(confirm('Quit this quiz and return home?'))goHome();};
+el('r-home').innerHTML=I.rotate+' New quiz';
+el('r-home').onclick=goHome;
+el('r-retry').onclick=function(){startQuiz(true);};
+document.querySelector('.review-h').innerHTML=I.list+' Review answers';
+function goHome(){buildSeg();renderBest();show('home');}
+buildSeg(); renderBest();
+</script>
+</body>
+</html>

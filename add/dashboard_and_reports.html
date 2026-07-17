@@ -1,0 +1,456 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CCFA Dashboards &amp; Reports — Quiz Interaktif</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://api.fontshare.com/v2/css?f[]=satoshi@400,500,700,900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --primary:#00AEEF; --primary-end:#660689;
+  --primary-gradient:linear-gradient(135deg,#00AEEF 0%,#660689 100%);
+  --primary-muted:rgba(0,174,239,0.08); --primary-muted-hover:rgba(0,174,239,0.14);
+  --background:#F8FAFC; --background-2:#F1F5F9;
+  --card:#FFFFFF; --card-hover:#F8FAFC; --card-border:#E2E8F0; --card-border-hover:#CBD5E1;
+  --foreground:#0F172A; --foreground-2:#334155; --muted:#64748B; --muted-2:#94A3B8;
+  --success:#10B981; --warning:#F59E0B; --danger:#EF4444;
+  --indigo:#6366F1; --violet:#7C3AED; --amber:#F59E0B;
+  --shadow-sm:0 1px 2px rgba(15,23,42,0.05);
+  --shadow-md:0 4px 16px rgba(15,23,42,0.08);
+  --font:'Satoshi','Inter',-apple-system,BlinkMacSystemFont,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{
+  font-family:var(--font); background:var(--background); color:var(--foreground);
+  -webkit-font-smoothing:antialiased; line-height:1.55;
+  background-image:radial-gradient(1200px 500px at 100% -10%,rgba(0,174,239,0.06),transparent 60%),
+                   radial-gradient(1000px 500px at -10% 110%,rgba(102,6,137,0.06),transparent 55%);
+  background-attachment:fixed;
+}
+.wrap{max-width:840px;margin:0 auto;padding:28px 20px 72px}
+.brand{display:flex;align-items:center;gap:12px;margin-bottom:22px}
+.brand .chip{width:40px;height:40px;border-radius:12px;display:flex;align-items:center;justify-content:center;background:var(--primary-gradient);box-shadow:0 2px 8px rgba(0,174,239,0.25);flex:0 0 auto}
+.brand h1{font-size:20px;font-weight:800;letter-spacing:-.01em}
+.brand p{font-size:13px;color:var(--muted);margin-top:1px}
+@media(min-width:768px){.brand h1{font-size:24px}}
+
+.card{background:var(--card);border:1px solid var(--card-border);border-radius:16px;box-shadow:var(--shadow-sm)}
+.pad{padding:22px}
+@media(min-width:768px){.pad{padding:26px}}
+
+.eyebrow{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.14em;color:var(--muted-2)}
+.muted{color:var(--muted)}
+.h2{font-size:18px;font-weight:800;letter-spacing:-.01em}
+
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin:18px 0}
+@media(min-width:640px){.stats{grid-template-columns:repeat(4,1fr)}}
+.stat{background:var(--card);border:1px solid var(--card-border);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:6px;transition:all .18s ease}
+.stat:hover{transform:translateY(-2px);box-shadow:var(--shadow-md);border-color:var(--card-border-hover)}
+.stat .n{font-size:26px;font-weight:800;line-height:1}
+.stat .l{font-size:12px;color:var(--muted);font-weight:500}
+.stat .ic{width:34px;height:34px;border-radius:11px;display:flex;align-items:center;justify-content:center;margin-bottom:2px}
+
+.seg{display:flex;flex-wrap:wrap;gap:8px}
+.seg button{flex:1 1 auto;min-width:96px;border:1.5px solid var(--card-border);background:var(--card);color:var(--foreground-2);
+  border-radius:12px;padding:11px 14px;font-family:inherit;font-size:14px;font-weight:600;cursor:pointer;transition:all .16s ease;display:flex;flex-direction:column;align-items:center;gap:2px}
+.seg button .c{font-size:11px;font-weight:600;color:var(--muted-2)}
+.seg button:hover{border-color:var(--card-border-hover);background:var(--card-hover)}
+.seg button.on{border-color:var(--primary);background:var(--primary-muted);color:var(--primary)}
+.seg button.on .c{color:var(--primary)}
+
+.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.between{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+
+.btn{border:none;border-radius:12px;font-family:inherit;font-weight:600;font-size:14px;cursor:pointer;transition:all .16s ease;display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:12px 22px}
+.btn-primary{background:var(--primary-gradient);color:#fff;box-shadow:0 2px 8px rgba(0,174,239,0.25)}
+.btn-primary:hover{opacity:.92}
+.btn-primary:active{transform:scale(.98)}
+.btn-primary:disabled{opacity:.5;cursor:not-allowed}
+.btn-ghost{background:var(--card);border:1.5px solid var(--card-border);color:var(--foreground)}
+.btn-ghost:hover{background:var(--card-hover);border-color:var(--card-border-hover)}
+.btn-lg{width:100%;padding:15px 22px;font-size:15px}
+
+.badge{font-size:11px;font-weight:700;padding:4px 10px;border-radius:9999px;display:inline-flex;align-items:center;gap:6px;letter-spacing:.01em}
+.dot{width:6px;height:6px;border-radius:9999px;display:inline-block}
+
+.pbar{height:8px;border-radius:9999px;background:var(--background-2);overflow:hidden}
+.pbar>span{display:block;height:100%;border-radius:9999px;background:var(--primary-gradient);transition:width .35s cubic-bezier(.4,0,.2,1)}
+
+.opts{display:flex;flex-direction:column;gap:11px;margin-top:18px}
+.opt{display:flex;align-items:flex-start;gap:13px;width:100%;text-align:left;border:1.5px solid var(--card-border);background:var(--card);
+  border-radius:14px;padding:14px 15px;font-family:inherit;font-size:14.5px;color:var(--foreground);cursor:pointer;transition:all .15s ease}
+.opt:hover:not(:disabled){border-color:var(--primary);background:var(--primary-muted);transform:translateY(-1px)}
+.opt:disabled{cursor:default}
+.opt .key{flex:0 0 auto;width:28px;height:28px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px;
+  background:var(--background-2);color:var(--foreground-2);transition:all .15s ease}
+.opt .txt{padding-top:3px}
+.opt.sel{border-color:var(--primary);background:var(--primary-muted)}
+.opt.sel .key{background:var(--primary-gradient);color:#fff}
+.opt.correct{border-color:var(--success);background:rgba(16,185,129,0.08)}
+.opt.correct .key{background:var(--success);color:#fff}
+.opt.wrong{border-color:var(--danger);background:rgba(239,68,68,0.07)}
+.opt.wrong .key{background:var(--danger);color:#fff}
+.opt .mark{margin-left:auto;font-weight:800;font-size:13px;padding-top:3px}
+
+.reveal{margin-top:16px;display:flex;flex-direction:column;gap:12px;animation:fade .3s ease}
+.panel{border-radius:14px;padding:14px 16px;font-size:14px;border:1px solid var(--card-border)}
+.panel .t{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.1em;margin-bottom:6px;display:flex;align-items:center;gap:7px}
+.panel.hint{background:rgba(245,158,11,0.07);border-color:rgba(245,158,11,0.25)}
+.panel.hint .t{color:var(--warning)}
+.panel.ok{background:rgba(16,185,129,0.07);border-color:rgba(16,185,129,0.22)}
+.panel.ok .t{color:var(--success)}
+.panel.no{background:rgba(239,68,68,0.06);border-color:rgba(239,68,68,0.2)}
+.panel.no .t{color:var(--danger)}
+.panel .src{font-size:12px;color:var(--muted);margin-top:8px;padding-top:8px;border-top:1px dashed var(--card-border)}
+
+.qtext{font-size:17px;font-weight:600;line-height:1.5;color:var(--foreground);margin-top:14px}
+@media(min-width:768px){.qtext{font-size:18.5px}}
+
+.hidden{display:none!important}
+.page{animation:enter .38s cubic-bezier(.2,.7,.2,1)}
+@keyframes enter{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+
+.score-ring{--v:0;width:150px;height:150px;border-radius:9999px;display:flex;align-items:center;justify-content:center;margin:6px auto 4px;
+  background:conic-gradient(var(--primary) calc(var(--v)*1%),var(--background-2) 0);position:relative}
+.score-ring::before{content:"";position:absolute;inset:11px;border-radius:9999px;background:var(--card)}
+.score-ring .inner{position:relative;text-align:center}
+.score-ring .pct{font-size:34px;font-weight:800;line-height:1;background:var(--primary-gradient);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.score-ring .sub{font-size:12px;color:var(--muted);margin-top:3px}
+
+.review{display:flex;flex-direction:column;gap:12px;margin-top:16px}
+.ri{border:1px solid var(--card-border);border-radius:14px;padding:15px 16px}
+.ri .q{font-size:14.5px;font-weight:600;margin-bottom:9px}
+.ri .ans{font-size:13px;display:flex;flex-direction:column;gap:4px}
+.ri .ans .l{color:var(--muted)}
+.foot{text-align:center;color:var(--muted-2);font-size:12px;margin-top:34px;line-height:1.7}
+
+label.toggle{display:inline-flex;align-items:center;gap:9px;cursor:pointer;font-size:14px;font-weight:500;color:var(--foreground-2);user-select:none}
+label.toggle input{position:absolute;opacity:0;width:0;height:0}
+.sw{width:40px;height:23px;border-radius:9999px;background:var(--card-border);position:relative;transition:all .18s ease;flex:0 0 auto}
+.sw::after{content:"";position:absolute;top:2.5px;left:2.5px;width:18px;height:18px;border-radius:9999px;background:#fff;box-shadow:var(--shadow-sm);transition:all .18s ease}
+label.toggle input:checked + .sw{background:var(--primary)}
+label.toggle input:checked + .sw::after{transform:translateX(17px)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="brand">
+    <div class="chip">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><rect x="7" y="12" width="3" height="6" rx="1"/><rect x="12" y="8" width="3" height="10" rx="1"/><rect x="17" y="5" width="3" height="13" rx="1"/></svg>
+    </div>
+    <div>
+      <h1>CCFA Dashboards &amp; Reports</h1>
+      <p>Quiz interaktif · Sensor Reports, Audit Logs &amp; Exclusions</p>
+    </div>
+  </div>
+
+  <!-- ============ HOME ============ -->
+  <section id="home" class="page">
+    <div class="card pad">
+      <div class="eyebrow">Certified Falcon Administrator</div>
+      <h2 class="h2" style="margin-top:8px">Uji pemahaman kamu soal Dashboards &amp; Reports</h2>
+      <p class="muted" style="margin-top:8px;font-size:14.5px">
+        Bank soal ini diambil langsung dari materi latihan CCFA Dashboards and Reports — mencakup jenis
+        Sensor Reports (Lifecycle, Performance, RFM, Inactive), Audit Logs (Falcon, RTR, Exclusion History),
+        jenis Exclusions, dan Policy Precedence.
+      </p>
+
+      <div class="stats" id="statGrid"></div>
+
+      <div class="eyebrow" style="margin-bottom:10px">Pilih tingkat kesulitan</div>
+      <div class="seg" id="levelSeg"></div>
+
+      <div class="eyebrow" style="margin:22px 0 10px">Jumlah soal</div>
+      <div class="seg" id="countSeg"></div>
+
+      <div class="between" style="margin-top:22px">
+        <label class="toggle"><input type="checkbox" id="shuffleChk" checked><span class="sw"></span>Acak urutan soal</label>
+        <span class="badge" id="startCount" style="background:var(--primary-muted);color:var(--primary)"></span>
+      </div>
+
+      <button class="btn btn-primary btn-lg" id="startBtn" style="margin-top:20px">
+        Mulai Quiz
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+      </button>
+    </div>
+    <p class="foot">Sumber: CrowdStrike Falcon Administrator Guide, CCFA Certification Guide &amp; materi simulasi CCFA.<br>Data lokal — tidak ada koneksi ke server. Progres tidak tersimpan.</p>
+  </section>
+
+  <!-- ============ QUIZ ============ -->
+  <section id="quiz" class="page hidden">
+    <div class="between" style="margin-bottom:14px">
+      <div class="row">
+        <span class="badge" id="qLevel"></span>
+        <span class="badge" id="qTopic"></span>
+      </div>
+      <div class="row" style="gap:14px">
+        <span class="muted" style="font-size:13px;font-weight:600" id="qCounter"></span>
+        <button class="btn btn-ghost" id="quitBtn" style="padding:7px 14px;font-size:13px">Keluar</button>
+      </div>
+    </div>
+
+    <div class="pbar" style="margin-bottom:6px"><span id="pfill" style="width:0%"></span></div>
+    <div class="between" style="margin-bottom:16px">
+      <span class="muted" style="font-size:12px" id="pText"></span>
+      <span class="muted" style="font-size:12px;font-weight:600" id="scoreText"></span>
+    </div>
+
+    <div class="card pad">
+      <div class="eyebrow">Pertanyaan</div>
+      <p class="qtext" id="qText"></p>
+      <div class="opts" id="opts"></div>
+      <div id="revealArea"></div>
+
+      <div class="between" style="margin-top:20px">
+        <button class="btn btn-ghost" id="hintBtn" style="padding:10px 16px">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6"/><path d="M10 22h4"/><path d="M15.09 14c.18-.98.65-1.74 1.41-2.5A4.65 4.65 0 0 0 18 8 6 6 0 0 0 6 8c0 1 .23 2.23 1.5 3.5A4.61 4.61 0 0 1 8.91 14"/></svg>
+          Petunjuk
+        </button>
+        <button class="btn btn-primary" id="actionBtn" disabled>Jawab</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ RESULT ============ -->
+  <section id="result" class="page hidden">
+    <div class="card pad" style="text-align:center">
+      <div class="eyebrow" id="rEyebrow">Hasil Quiz</div>
+      <div class="score-ring" id="ring"><div class="inner"><div class="pct" id="rPct">0%</div><div class="sub" id="rFrac"></div></div></div>
+      <h2 class="h2" id="rMsg" style="margin-top:6px"></h2>
+      <p class="muted" id="rSub" style="margin-top:6px;font-size:14px"></p>
+      <div class="stats" id="rBreak" style="margin:20px 0 4px"></div>
+      <div class="row" style="justify-content:center;margin-top:14px;gap:10px">
+        <button class="btn btn-ghost" id="retryWrong">Ulangi yang salah</button>
+        <button class="btn btn-primary" id="restartBtn">Kembali ke Beranda</button>
+      </div>
+    </div>
+
+    <div class="between" style="margin:26px 0 4px">
+      <h2 class="h2">Pembahasan</h2>
+      <button class="btn btn-ghost" id="toggleReview" style="padding:8px 14px;font-size:13px">Sembunyikan</button>
+    </div>
+    <div class="review" id="review"></div>
+    <p class="foot">CCFA Dashboards &amp; Reports — Quiz Interaktif</p>
+  </section>
+</div>
+
+<script>
+const QUIZ_DATA = [{"id": 1, "level": "easy", "topic": "Sensor Reports", "question": "Which dashboard or report provides a high-level overview of the deployment status, agent health, connection states, and sensor versions across the environment?", "choices": [{"label": "A", "text": "Performance Reports"}, {"label": "B", "text": "RFM Reports"}, {"label": "C", "text": "Sensor Lifecycle Report"}, {"label": "D", "text": "Audit Logs"}], "answer": "C", "hint": "Think about the report that monitors the entire lifespan, health, and maintenance of a sensor.", "explanation": "The Sensor Lifecycle dashboard is specifically designed to track agent health, connectivity, deployment status, and identify out-of-date sensor versions.", "note": "Sensor Lifecycle Report: Tracks agent health, connection states, and out-of-date agent versions.", "source": "CrowdStrike Falcon Administrator Deployment and Management Guide; Simulasi Ujian CCFA Interaktif Berbasis Skenario; Simulasi Use Case CCFA Interaktif (+3 sumber lain)"}, {"id": 2, "level": "easy", "topic": "Sensor Reports", "question": "When a host's kernel version is unsupported by the current sensor, which report identifies hosts operating in Reduced Functionality Mode (RFM)?", "choices": [{"label": "A", "text": "Performance Reports"}, {"label": "B", "text": "RFM (Reduced Functionality Mode) Report"}, {"label": "C", "text": "Sensor Lifecycle Report"}, {"label": "D", "text": "Audit Logs"}], "answer": "B", "hint": "Reduced functionality occurs during kernel mismatches; look for the acronym RFM.", "explanation": "The RFM Report identifies endpoints where the kernel version is unsupported by the sensor, leading to a state where the sensor is not fully operational.", "note": "RFM (Reduced Functionality Mode) Report: Flags endpoints where the kernel version is unsupported by the current sensor.", "source": "CrowdStrike Falcon Administrator Deployment and Management Guide; Simulasi Ujian CCFA Interaktif Berbasis Skenario; Simulasi Use Case CCFA Interaktif (+3 sumber lain)"}, {"id": 3, "level": "easy", "topic": "Sensor Reports", "question": "Which report should be consulted to analyze the impact of the Falcon sensor on endpoint system resources, such as CPU and memory utilization?", "choices": [{"label": "A", "text": "Sensor Lifecycle Report"}, {"label": "B", "text": "Performance Reports"}, {"label": "C", "text": "Audit Logs"}, {"label": "D", "text": "RFM Report"}], "answer": "B", "hint": "Look for the report focused on how the software performs and impacts host hardware resources.", "explanation": "Performance Reports provide data regarding the CPU and memory utilization of the Falcon sensor to identify resource impact on endpoints.", "note": "Performance Reports: Monitors resource impact to identify endpoints experiencing high CPU or memory utilization.", "source": "CrowdStrike Falcon Administrator Deployment and Management Guide; Simulasi Ujian CCFA Interaktif Berbasis Skenario; Simulasi Use Case CCFA Interaktif (+3 sumber lain)"}, {"id": 4, "level": "easy", "topic": "Audit Logs", "question": "To track administrative changes and review a historical record of actions performed by users within the Falcon console, which tool should be used?", "choices": [{"label": "A", "text": "Sensor Lifecycle"}, {"label": "B", "text": "RFM Reports"}, {"label": "C", "text": "Audit Logs"}, {"label": "D", "text": "Performance Reports"}], "answer": "C", "hint": "This log tracks \"who did what and when\" regarding policy updates and user creations.", "explanation": "Audit Logs provide a chronological record of all administrative actions and configuration changes made within the Falcon platform for accountability and compliance.", "note": "Falcon Audit Logs: Tracks administrative changes like policy updates, group modifications, and user creations.", "source": "CrowdStrike Falcon Administrator Deployment and Management Guide; Simulasi Ujian CCFA Interaktif Berbasis Skenario; Simulasi Use Case CCFA Interaktif (+3 sumber lain)"}, {"id": 5, "level": "easy", "topic": "Audit Logs", "question": "Which log specifically records every remote command, script execution, and file transfer performed by an administrator during a Real-Time Response session?", "choices": [{"label": "A", "text": "User Activity Logs"}, {"label": "B", "text": "Real-Time Response (RTR) Audit Logs"}, {"label": "C", "text": "Performance Reports"}, {"label": "D", "text": "Sensor Lifecycle Report"}], "answer": "B", "hint": "RTR is the specific tool used for remote interactive commands and sessions.", "explanation": "Real-Time Response (RTR) Audit Logs are designed to track and review all user activity and commands entered during remote sessions for management and compliance.", "note": "Real-Time Response (RTR) Audit Logs: Records every remote command, script, and file transfer executed by admins.", "source": "CrowdStrike Falcon Administrator Deployment and Management Guide; CCFA Certification Guide"}, {"id": 6, "level": "easy", "topic": "Policy Precedence", "question": "In the Falcon platform, if a host belongs to multiple groups with different Prevention Policies, how is the active policy determined?", "choices": [{"label": "A", "text": "The policy with the highest numerical value"}, {"label": "B", "text": "The policy with the lowest numerical value"}, {"label": "C", "text": "Both policies are applied simultaneously"}, {"label": "D", "text": "The policy created most recently"}], "answer": "B", "hint": "Remember the \"Golden Rule\" that a lower number indicates higher priority.", "explanation": "In the Falcon system, policy precedence follows the \"lower number wins\" rule, where a precedence of 1 is the highest priority.", "note": "Angka yang lebih kecil selalu menang. Jadi, Precedence 1 memiliki prioritas tertinggi.", "source": "Falcon Talk Podcast - Policy Application 5"}, {"id": 7, "level": "easy", "topic": "Exclusions", "question": "Which exclusion type should be used to make the sensor \"blind\" to a specific folder, resulting in no telemetry logs and minimal performance impact?", "choices": [{"label": "A", "text": "Machine Learning Exclusion"}, {"label": "B", "text": "IOA Exclusion"}, {"label": "C", "text": "Sensor Visibility Exclusion (SVE)"}, {"label": "D", "text": "Detection Policy Update"}], "answer": "C", "hint": "This feature is used when you want the sensor to completely ignore a path.", "explanation": "Sensor Visibility Exclusions (SVE) prevent the sensor from seeing or logging any activity in a specific folder, which is useful for resolving extreme performance issues.", "note": "SVE itu bikin sensor benar-benar \"buta\" terhadap folder tersebut.", "source": "Falcon Talk Podcast - Policy Application 5"}, {"id": 8, "level": "easy", "topic": "Exclusions", "question": "Which exclusion type prevents a file from being blocked by AI analysis while still allowing the sensor to monitor and log behavioral telemetry?", "choices": [{"label": "A", "text": "Sensor Visibility Exclusion"}, {"label": "B", "text": "Global Quarantined Files"}, {"label": "C", "text": "Machine Learning (ML) Exclusion"}, {"label": "D", "text": "Audit Log Exclusion"}], "answer": "C", "hint": "This exclusion stops the block but keeps the sensor \"awake\" for monitoring.", "explanation": "ML Exclusions stop the sensor from blocking files based on automated analysis but maintain behavioral monitoring and logging.", "note": "ML Exclusion cuma melarang sensor untuk memblokir file tersebut berdasarkan analisis kecerdasan buatan, TAPI sensornya tetap \"melek\".", "source": "Falcon Talk Podcast - Policy Application 5"}, {"id": 9, "level": "easy", "topic": "Policy Precedence", "question": "If a newly configured Prevention Policy is not being applied to any host endpoints, what is the most likely administrative reason?", "choices": [{"label": "A", "text": "The sensor is in RFM mode"}, {"label": "B", "text": "The policy has not been assigned to a Host Group"}, {"label": "C", "text": "The precedence value is too high"}, {"label": "D", "text": "The sensor version is outdated"}], "answer": "B", "hint": "A policy must be linked to a target group before it becomes active.", "explanation": "A policy acts as a set of rules that only takes effect once it has been assigned or \"tethered\" to a specific Host Group.", "note": "Sebuah kebijakan itu cuma sekadar \"dokumen aturan\" kalau belum di-assign alias ditugaskan ke sebuah Host Group.", "source": "Falcon Talk Podcast - Policy Application 5"}, {"id": 10, "level": "easy", "topic": "Sensor Reports", "question": "What is a primary objective for a Falcon Administrator when utilizing the Dashboards and Reports functional area?", "choices": [{"label": "A", "text": "Writing Python scripts for APIs"}, {"label": "B", "text": "Understanding different types of sensor reports and their use cases"}, {"label": "C", "text": "Physical hardware maintenance"}, {"label": "D", "text": "Modifying BIOS settings"}], "answer": "B", "hint": "Focus on the interpretation of data and identifying the correct report for a business need.", "explanation": "A key competency is understanding the variety of sensor reports available (like Lifecycle or RFM) and determining which applies to a specific scenario.", "note": "7.1 Understand the different types of sensor reports and their use cases", "source": "CCFA Certification Guide"}, {"id": 11, "level": "medium", "topic": "Sensor Reports", "question": "A security administrator needs to identify which endpoints are currently operating with degraded security protection because their kernel versions are not supported by the installed sensor. Which specific report should they consult?", "choices": [{"label": "A", "text": "Sensor Lifecycle Report"}, {"label": "B", "text": "Performance Reports"}, {"label": "C", "text": "RFM (Reduced Functionality Mode) Report"}, {"label": "D", "text": "Sensor Visibility Report"}], "answer": "C", "hint": "Think about the specific mode the sensor enters when it cannot fully inspect OS processes due to kernel mismatches.", "explanation": "The RFM (Reduced Functionality Mode) Report is specifically designed to flag endpoints where the kernel version is unsupported by the current sensor, leading to degraded protection.", "note": "RFM (Reduced Functionality Mode) Report: Flags endpoints where the kernel version is unsupported by the current sensor.", "source": "CrowdStrike Falcon Administrator Deployment and Management Guide; CCFA Certification Guide (crowdstrike.com); Strategi Cepat Jawab Ujian CCFA (+5 sumber lain)"}, {"id": 12, "level": "medium", "topic": "Audit Logs", "question": "An organization's compliance officer requires a record of all administrative changes made within the Falcon console, including policy updates and the creation of new users. Which log provides this information?", "choices": [{"label": "A", "text": "RTR Audit Logs"}, {"label": "B", "text": "Falcon Audit Logs"}, {"label": "C", "text": "User Activity Logs"}, {"label": "D", "text": "Exclusion History Logs"}], "answer": "B", "hint": "This log tracks broad administrative actions across the platform rather than just remote session commands.", "explanation": "Falcon Audit Logs (also referred to as User Activity Audit Logs) track administrative changes such as policy updates, group modifications, and user creations, ensuring accountability for console-wide changes.", "note": "Falcon Audit Logs: Tracks administrative changes like policy updates, group modifications, and user creations.", "source": "CrowdStrike Falcon Administrator Deployment and Management Guide; CCFA Certification Guide (crowdstrike.com); Simulasi Use Case CCFA Interaktif (+3 sumber lain)"}, {"id": 13, "level": "medium", "topic": "Audit Logs", "question": "During an internal investigation, a lead investigator needs to review every remote command and script executed on a suspicious endpoint by an administrator. Which log should be reviewed?", "choices": [{"label": "A", "text": "Falcon Audit Logs"}, {"label": "B", "text": "User Activity Logs"}, {"label": "C", "text": "Real-Time Response (RTR) Audit Logs"}, {"label": "D", "text": "Sensor Lifecycle Report"}], "answer": "C", "hint": "Look for the log that specifically captures interactive remote sessions and file transfers.", "explanation": "Real-Time Response (RTR) Audit Logs specifically record every remote command, script, and file transfer executed by administrators during an active session.", "note": "Real-Time Response (RTR) Audit Logs: Records every remote command, script, and file transfer executed by admins.", "source": "CrowdStrike Falcon Administrator Deployment and Management Guide; CCFA Certification Guide (crowdstrike.com); Strategi Cepat Jawab Ujian CCFA (+5 sumber lain)"}, {"id": 14, "level": "medium", "topic": "Sensor Reports", "question": "A systems engineer notices that several endpoints are experiencing high resource usage. Which report in the Falcon console should they use to identify these specific hosts?", "choices": [{"label": "A", "text": "Sensor Lifecycle Report"}, {"label": "B", "text": "Performance Reports"}, {"label": "C", "text": "Sensor Visibility Report"}, {"label": "D", "text": "RFM Report"}], "answer": "B", "hint": "This report monitors system impact metrics like CPU and memory.", "explanation": "Performance Reports (or Sensor Performance Reports) monitor resource impact to identify endpoints experiencing high CPU or memory utilization, helping troubleshoot agent-related performance issues.", "note": "Performance Reports: Monitors resource impact to identify endpoints experiencing high CPU or memory utilization.", "source": "CrowdStrike Falcon Administrator Deployment and Management Guide; CCFA Certification Guide (crowdstrike.com); Strategi Cepat Jawab Ujian CCFA (+5 sumber lain)"}, {"id": 15, "level": "medium", "topic": "Audit Logs", "question": "To audit the lifecycle of exclusions, a manager wants to see who specifically modified or deleted a hash exclusion. Which log category contains these specific details?", "choices": [{"label": "A", "text": "User Activity Logs"}, {"label": "B", "text": "Falcon Audit Logs"}, {"label": "C", "text": "Exclusion History Logs"}, {"label": "D", "text": "Sensor Visibility Report"}], "answer": "C", "hint": "The name of this log directly corresponds to the tracking of application or hash exclusions.", "explanation": "Exclusion History Logs allow administrators to review who created, modified, or deleted an application or hash exclusion over time.", "note": "Exclusion History Logs: Reviews who created, modified, or deleted an application or hash exclusion.", "source": "CrowdStrike Falcon Administrator Deployment and Management Guide; CCFA Certification Guide (crowdstrike.com); Strategi Cepat Jawab Ujian CCFA (+4 sumber lain)"}, {"id": 16, "level": "medium", "topic": "Sensor Reports", "question": "A CrowdStrike Administrator needs to identify endpoints that have been inoperable or have not communicated with the Falcon console for a specific duration to maintain license hygiene. Which report should be utilized?", "choices": [{"label": "A", "text": "Sensor Lifecycle Report"}, {"label": "B", "text": "Inactive Sensors Report"}, {"label": "C", "text": "Sensor Performance Report"}, {"label": "D", "text": "RFM Status Report"}], "answer": "A", "hint": "This report tracks the status and communication health of sensors from installation to decommissioning.", "explanation": "The Sensor Lifecycle report provides visibility into the state of sensors, including those that are inactive or have not \"paged home\" recently, helping administrators manage environment health.", "note": "Sensor Reports (Lifecycle, Visibility, RFM, Performance); 3.6 Locate inactive sensors.", "source": "CCFA Certification Guide (crowdstrike.com); Strategi Cepat Jawab Ujian CCFA; Simulasi Ujian CCFA Interaktif Berbasis Skenario (+3 sumber lain)"}, {"id": 17, "level": "medium", "topic": "Exclusions", "question": "A security administrator notices that an endpoint is being monitored, but certain processes within a specific build directory are causing performance overhead. The administrator wants to completely disable telemetry collection and monitoring for that specific directory. Which feature should be configured?", "choices": [{"label": "A", "text": "Machine Learning (ML) Exclusion"}, {"label": "B", "text": "Sensor Visibility Exclusion (SVE)"}, {"label": "C", "text": "IOA Exclusion"}, {"label": "D", "text": "Global Scan Exclusion"}], "answer": "B", "hint": "Think about which exclusion makes the sensor \"blind\" to a folder to save resources.", "explanation": "Sensor Visibility Exclusion (SVE) is used to stop the sensor from monitoring or collecting telemetry on specific folders or files, which is ideal for performance issues but results in no visibility if malware enters that path.", "note": "SVE itu bikin sensor benar-benar \"buta\" terhadap folder tersebut.", "source": "Simulasi Kuis CCFA Policy Application; Persiapan CCFA dengan Todolist Interaktif"}, {"id": 18, "level": "medium", "topic": "Policy Precedence", "question": "A server is a member of two different Host Groups. Host Group A has a Prevention Policy with a precedence of 10. Host Group B has a Prevention Policy with a precedence of 3. Which policy will be applied to the server?", "choices": [{"label": "A", "text": "The policy with precedence 10"}, {"label": "B", "text": "Both policies are merged"}, {"label": "C", "text": "The policy with precedence 3"}, {"label": "D", "text": "The default Global policy"}], "answer": "C", "hint": "In CrowdStrike Falcon, does a higher or lower number indicate a higher priority?", "explanation": "CrowdStrike uses a \"lower number wins\" logic for policy precedence. A precedence of 3 is a higher priority than 10.", "note": "Angka yang lebih kecil selalu menang. Jadi, Precedence 1 memiliki prioritas tertinggi.", "source": "Simulasi Kuis CCFA Policy Application"}, {"id": 19, "level": "medium", "topic": "Policy Precedence", "question": "After creating a new Prevention Policy and enabling all blocking toggles, an administrator notices that no hosts are currently showing as protected by this new policy in the dashboard. What is the most likely reason for this?", "choices": [{"label": "A", "text": "The sensor version is outdated"}, {"label": "B", "text": "The policy has not been assigned to a Host Group"}, {"label": "C", "text": "The Global policy is overriding it"}, {"label": "D", "text": "The policy has not been saved"}], "answer": "B", "hint": "A policy is just a document until it is linked to a group of hosts.", "explanation": "A policy must be assigned to a specific Host Group to take effect. Without assignment, no hosts will inherit the rules defined in that policy.", "note": "Sebuah kebijakan itu cuma sekadar \"dokumen aturan\" kalau belum di-assign alias ditugaskan ke sebuah Host Group.", "source": "Simulasi Kuis CCFA Policy Application"}, {"id": 20, "level": "medium", "topic": "Exclusions", "question": "An application is being blocked by Falcon's Artificial Intelligence, resulting in a false positive. The administrator wants to allow the application to run without being blocked but still wants the sensor to record and log its behavioral activity. Which navigation path is correct?", "choices": [{"label": "A", "text": "Host setup and management > Sensor Visibility Exclusions"}, {"label": "B", "text": "Configuration > Custom IOAs"}, {"label": "C", "text": "Host setup and management > Exclusions > Machine Learning (ML) Exclusion"}, {"label": "D", "text": "Endpoint Security > Firewall Management"}], "answer": "C", "hint": "The goal is to stop AI blocking while keeping the sensor \"awake\" for behavior monitoring.", "explanation": "ML Exclusions prevent the AI from blocking a file while allowing the sensor to remain \"awake\" and record behavioral logs.", "note": "ML Exclusion cuma melarang sensor untuk memblokir file tersebut berdasarkan analisis kecerdasan buatan, TAPI sensornya tetap \"melek\".", "source": "Simulasi Kuis CCFA Policy Application"}, {"id": 21, "level": "hard", "topic": "Sensor Reports", "question": "An administrator needs to identify all systems that are currently at high risk because their local operating system kernels are not supported by the installed sensor version. Which report provides this specific visibility?", "choices": [{"label": "A", "text": "Sensor Lifecycle Report"}, {"label": "B", "text": "Performance Reports"}, {"label": "C", "text": "RFM (Reduced Functionality Mode) Report"}, {"label": "D", "text": "Sensor Visibility Report"}], "answer": "C", "hint": "Look for the report that specifically flags endpoints where the kernel version is unsupported.", "explanation": "The RFM (Reduced Functionality Mode) Report is specifically designed to flag endpoints where the kernel version is unsupported by the current sensor version, leading to degraded protection.", "note": "RFM (Reduced Functionality Mode) Report: Flags endpoints where the kernel version is unsupported by the current sensor.", "source": "CrowdStrike Falcon Administrator Deployment and Management Guide; Simulasi Use Case CCFA Interaktif; Persiapan CCFA dengan Todolist Interaktif (+3 sumber lain)"}, {"id": 22, "level": "hard", "topic": "Audit Logs", "question": "To maintain a clean audit trail for compliance, a Lead Administrator wants to review a log of every remote command and script executed by the security team on sensitive endpoints. Which log should be utilized?", "choices": [{"label": "A", "text": "Falcon Audit Logs"}, {"label": "B", "text": "Real-Time Response (RTR) Audit Logs"}, {"label": "C", "text": "User Activity Logs"}, {"label": "D", "text": "Exclusion History Logs"}], "answer": "B", "hint": "Focus on the logs that record remote commands and file transfers.", "explanation": "Real-Time Response (RTR) Audit Logs record every remote command, script, and file transfer executed by admins, ensuring accountability for remote actions.", "note": "Real-Time Response (RTR) Audit Logs: Records every remote command, script, and file transfer executed by admins.", "source": "CrowdStrike Falcon Administrator Deployment and Management Guide; CCFA Certification Guide (crowdstrike.com)"}, {"id": 23, "level": "hard", "topic": "Audit Logs", "question": "A security operations center (SOC) manager is investigating a suspected insider threat involving unauthorized policy changes. Which reporting tool will identify who modified a specific prevention policy or exclusion?", "choices": [{"label": "A", "text": "Sensor Lifecycle Report"}, {"label": "B", "text": "Falcon Audit Logs"}, {"label": "C", "text": "Performance Reports"}, {"label": "D", "text": "Sensor Visibility Report"}], "answer": "B", "hint": "This log tracks administrative changes like policy updates, user creations, and modification of exclusions.", "explanation": "Falcon Audit Logs track administrative changes including policy updates, group modifications, and user creations, making it the correct tool for investigating \"who did what\".", "note": "Falcon Audit Logs: Tracks administrative changes like policy updates, group modifications, and user creations.", "source": "CrowdStrike Falcon Administrator Deployment and Management Guide; CCFA Certification Guide (crowdstrike.com); Simulasi Use Case CCFA Interaktif (+4 sumber lain)"}, {"id": 24, "level": "hard", "topic": "Sensor Reports", "question": "When monitoring the overall health of the sensor fleet, which report should an administrator use to track connection states, inactive sensors, and identify out-of-date agent versions across the environment?", "choices": [{"label": "A", "text": "RFM Report"}, {"label": "B", "text": "Sensor Visibility Report"}, {"label": "C", "text": "Sensor Lifecycle Report"}, {"label": "D", "text": "Performance Reports"}], "answer": "C", "hint": "This report focuses on agent health, connectivity status, and version distribution.", "explanation": "The Sensor Lifecycle Report tracks agent health, connection states, and out-of-date agent versions, providing a high-level view of deployment coverage and sensor hygiene.", "note": "Sensor Lifecycle Report: Tracks agent health, connection states, and out-of-date agent versions.", "source": "CrowdStrike Falcon Administrator Deployment and Management Guide; CCFA Certification Guide (crowdstrike.com); Simulasi Use Case CCFA Interaktif (+3 sumber lain)"}, {"id": 25, "level": "hard", "topic": "Sensor Reports", "question": "An administrator receives complaints that certain servers are experiencing high CPU usage. Which Falcon report should be consulted to correlate this with the sensor's resource impact?", "choices": [{"label": "A", "text": "Sensor Lifecycle Report"}, {"label": "B", "text": "Performance Reports"}, {"label": "C", "text": "Audit Logs"}, {"label": "D", "text": "RFM Report"}], "answer": "B", "hint": "Search for a report that monitors resource impact like memory, CPU, and boot times.", "explanation": "Performance Reports monitor resource impact to identify endpoints experiencing high CPU or memory utilization, helping determine if the sensor or a specific process is contributing to the issue.", "note": "Performance Reports: Monitors resource impact to identify endpoints experiencing high CPU or memory utilization.", "source": "CrowdStrike Falcon Administrator Deployment and Management Guide; Simulasi Use Case CCFA Interaktif; Persiapan CCFA dengan Todolist Interaktif (+3 sumber lain)"}, {"id": 26, "level": "hard", "topic": "Sensor Reports", "question": "An administrator needs to identify hosts that are currently in Reduced Functionality Mode (RFM) to troubleshoot kernel compatibility issues. Which specific dashboard or management action is most effective for isolating these hosts?", "choices": [{"label": "A", "text": "Review the Sensor Lifecycle Report"}, {"label": "B", "text": "Use the Host Management page with RFM filtering"}, {"label": "C", "text": "Consult the Audit Logs for 'sensor_update' events"}, {"label": "D", "text": "Check the Performance Report for high CPU utilization"}], "answer": "B", "hint": "RFM often occurs due to OS kernel versions not being supported by the current sensor version; look for direct filtering options.", "explanation": "The CCFA objectives specify that an administrator should be able to 'Find hosts in RFM' via the Host Management page using filters for direct identification.", "note": "3.5 Find hosts in RFM; 3.1 Understand how filtering might be used in the Host Management page", "source": "CCFA Certification Guide (crowdstrike.com)"}, {"id": 27, "level": "hard", "topic": "Sensor Reports", "question": "When managing a large-scale environment, an administrator must determine how long inactive sensors are kept in the system before being removed from reports. What is the standard retention period for inactive sensors in the Falcon console?", "choices": [{"label": "A", "text": "14 days"}, {"label": "B", "text": "30 days"}, {"label": "C", "text": "45 days"}, {"label": "D", "text": "90 days"}], "answer": "C", "hint": "The system retains inactive records for a specific period before they are purged from the view to maintain license hygiene.", "explanation": "One of the specific exam objectives is to 'Recall how long inactive sensors are retained'. In Falcon, this default retention period is 45 days.", "note": "3.7 Recall how long inactive sensors are retained", "source": "CCFA Certification Guide (crowdstrike.com)"}, {"id": 28, "level": "hard", "topic": "Policy Precedence", "question": "A security administrator has configured a new Prevention Policy with strict blocking rules, but endpoints are not applying it. What is the most likely cause for this behavior?", "choices": [{"label": "A", "text": "The Sensor Update Policy has not been updated."}, {"label": "B", "text": "The policy has not been assigned to a Host Group."}, {"label": "C", "text": "The Precedence level is set to 1."}, {"label": "D", "text": "The sensor is in Reduced Functionality Mode (RFM)."}], "answer": "B", "hint": "Review the workflow of policy deployment: a policy document must be linked to a target group to take effect.", "explanation": "A policy in the Falcon console remains inactive and is not applied to any hosts until it is assigned to a specific Host Group. Without this link, the policy has no target scope.", "note": "Sebuah kebijakan itu cuma sekadar \"dokumen aturan\" kalau belum di-assign alias ditugaskan ke sebuah Host Group.", "source": "Simulasi Kuis CCFA Policy Application"}, {"id": 29, "level": "hard", "topic": "Policy Precedence", "question": "A specific server belongs to two Host Groups: 'Global Server' with a Prevention Policy precedence of 10, and 'Critical Finance' with a Prevention Policy precedence of 3. Which policy will be active on the server?", "choices": [{"label": "A", "text": "The Global Server policy because 10 is the higher value."}, {"label": "B", "text": "Both policies will merge and apply the most restrictive settings."}, {"label": "C", "text": "The Critical Finance policy because 3 is the lower number."}, {"label": "D", "text": "No policy will be active due to a precedence conflict."}], "answer": "C", "hint": "Remember the 'golden rule' regarding numerical values in Falcon policy precedence where lower numbers have higher priority.", "explanation": "In CrowdStrike Falcon, policy precedence follows the rule that the lower the numerical value, the higher the priority. Precedence 1 is the highest. Therefore, 3 overrides 10.", "note": "Angka yang lebih kecil selalu menang. Jadi, Precedence 1 memiliki prioritas tertinggi.", "source": "Simulasi Kuis CCFA Policy Application; Persiapan CCFA dengan Todolist Interaktif"}, {"id": 30, "level": "hard", "topic": "Exclusions", "question": "A development team reports that code compilation is slowed by the sensor. The administrator wants to completely disable monitoring for the build folder to maximize performance. Which feature should be used?", "choices": [{"label": "A", "text": "Machine Learning (ML) Exclusion."}, {"label": "B", "text": "IOA Exclusion."}, {"label": "C", "text": "Sensor Visibility Exclusion (SVE)."}, {"label": "D", "text": "Detection Exclusion."}], "answer": "C", "hint": "Consider which exclusion type makes the sensor 'blind' to a directory to ensure zero telemetry overhead.", "explanation": "Sensor Visibility Exclusions (SVE) prevent the sensor from monitoring or recording any activity within a specified directory, resulting in a complete loss of telemetry but maximizing performance.", "note": "SVE itu bikin sensor benar-benar \"buta\" terhadap folder tersebut.", "source": "Simulasi Kuis CCFA Policy Application; Persiapan CCFA dengan Todolist Interaktif"}, {"id": 31, "level": "hard", "topic": "Exclusions", "question": "An application is being blocked by AI-based protection (False Positive). The administrator wants to stop the blocking but still needs the sensor to record behavioral telemetry for security audits. Which navigation path should be taken?", "choices": [{"label": "A", "text": "Navigate to Sensor Visibility Exclusions."}, {"label": "B", "text": "Navigate to Machine Learning (ML) Exclusions."}, {"label": "C", "text": "Change the Prevention Policy to 'Disabled'."}, {"label": "D", "text": "Uninstall the sensor from the affected host."}], "answer": "B", "hint": "The requirement is to stop AI-based blocking while keeping the sensor 'awake' for behavioral logging.", "explanation": "Machine Learning (ML) Exclusions prevent the sensor from blocking a file based on AI analysis while still allowing the sensor to monitor and log behavioral activities (telemetry).", "note": "ML Exclusion cuma melarang sensor untuk memblokir file tersebut... TAPI sensornya tetap \"melek\".", "source": "Simulasi Kuis CCFA Policy Application; Persiapan CCFA dengan Todolist Interaktif"}];
+
+const LEVELS = {
+  easy:   {label:"Mudah",   color:"var(--success)", bg:"rgba(16,185,129,0.1)"},
+  medium: {label:"Sedang",  color:"var(--warning)", bg:"rgba(245,158,11,0.1)"},
+  hard:   {label:"Sulit",   color:"var(--danger)",  bg:"rgba(239,68,68,0.1)"},
+};
+const TOPICS = {
+  "Sensor Reports":    {color:"var(--primary)", bg:"var(--primary-muted)"},
+  "Audit Logs":        {color:"var(--indigo)",  bg:"rgba(99,102,241,0.1)"},
+  "Exclusions":        {color:"var(--amber)",   bg:"rgba(245,158,11,0.1)"},
+  "Policy Precedence": {color:"var(--violet)",  bg:"rgba(124,58,237,0.1)"},
+  "General":           {color:"var(--muted)",   bg:"var(--background-2)"},
+};
+const ICONS = {
+  total:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg>',
+  easy:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>',
+  medium:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20v-6"/><path d="M6 20v-4"/><path d="M18 20V8"/></svg>',
+  hard:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 2 3 7h7l-5.5 4.5L18 21l-6-4-6 4 1.5-7.5L2 9h7z"/></svg>',
+};
+const esc = s => String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const $ = id => document.getElementById(id);
+
+let cfg = {level:"all", count:10, shuffle:true};
+let deck = [], idx = 0, answers = [], answered = false, chosen = null;
+
+function counts(){
+  const c = {easy:0,medium:0,hard:0};
+  QUIZ_DATA.forEach(q=>c[q.level]++);
+  c.all = QUIZ_DATA.length;
+  return c;
+}
+function buildHome(){
+  const c = counts();
+  $("statGrid").innerHTML = [
+    ["total","Total Soal",c.all,"var(--primary)","var(--primary-muted)"],
+    ["easy","Mudah",c.easy,"var(--success)","rgba(16,185,129,0.1)"],
+    ["medium","Sedang",c.medium,"var(--warning)","rgba(245,158,11,0.1)"],
+    ["hard","Sulit",c.hard,"var(--danger)","rgba(239,68,68,0.1)"],
+  ].map(([ic,l,n,col,bg])=>`<div class="stat"><div class="ic" style="background:${bg};color:${col}">${ICONS[ic]}</div><div class="n">${n}</div><div class="l">${l}</div></div>`).join("");
+
+  const lvls = [["all","Semua",c.all],["easy","Mudah",c.easy],["medium","Sedang",c.medium],["hard","Sulit",c.hard]];
+  $("levelSeg").innerHTML = lvls.map(([k,l,n])=>`<button data-lvl="${k}" class="${k===cfg.level?"on":""}">${l}<span class="c">${n} soal</span></button>`).join("");
+  $("levelSeg").querySelectorAll("button").forEach(b=>b.onclick=()=>{cfg.level=b.dataset.lvl;buildHome();});
+
+  const avail = cfg.level==="all"?c.all:c[cfg.level];
+  const opts = [5,10,20,avail].filter((v,i,a)=>v<=avail && a.indexOf(v)===i);
+  if(!opts.includes(cfg.count)) cfg.count = Math.min(10,avail);
+  $("countSeg").innerHTML = opts.map(v=>`<button data-cnt="${v}" class="${v===cfg.count?"on":""}">${v===avail?"Semua":v}<span class="c">soal</span></button>`).join("");
+  $("countSeg").querySelectorAll("button").forEach(b=>b.onclick=()=>{cfg.count=+b.dataset.cnt;buildHome();});
+
+  $("startCount").textContent = `${Math.min(cfg.count,avail)} soal dipilih`;
+}
+
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+
+function startQuiz(pool){
+  let src = pool || QUIZ_DATA.filter(q=>cfg.level==="all"||q.level===cfg.level);
+  src = src.slice();
+  if(cfg.shuffle || pool) shuffle(src);
+  deck = pool ? src : src.slice(0, cfg.count);
+  idx = 0; answers = new Array(deck.length).fill(null);
+  show("quiz"); renderQ();
+}
+
+function levelBadge(l){const L=LEVELS[l];return `<span class="badge" style="background:${L.bg};color:${L.color}"><span class="dot" style="background:${L.color}"></span>${L.label}</span>`;}
+function topicBadge(t){const T=TOPICS[t]||TOPICS.General;return `<span class="badge" style="background:${T.bg};color:${T.color}">${esc(t)}</span>`;}
+
+function renderQ(){
+  answered=false; chosen=null;
+  const q = deck[idx];
+  $("qLevel").outerHTML = `<span class="badge" id="qLevel" style="background:${LEVELS[q.level].bg};color:${LEVELS[q.level].color}"><span class="dot" style="background:${LEVELS[q.level].color}"></span>${LEVELS[q.level].label}</span>`;
+  const T = TOPICS[q.topic]||TOPICS.General;
+  $("qTopic").outerHTML = `<span class="badge" id="qTopic" style="background:${T.bg};color:${T.color}">${esc(q.topic)}</span>`;
+  $("qCounter").textContent = `Soal ${idx+1} / ${deck.length}`;
+  $("pfill").style.width = `${(idx)/deck.length*100}%`;
+  $("pText").textContent = `Progres ${Math.round(idx/deck.length*100)}%`;
+  $("scoreText").textContent = `Skor ${answers.filter(a=>a&&a.correct).length}`;
+  $("qText").textContent = q.question;
+
+  $("opts").innerHTML = q.choices.map(ch=>`
+    <button class="opt" data-k="${ch.label}">
+      <span class="key">${ch.label}</span>
+      <span class="txt">${esc(ch.text)}</span>
+      <span class="mark"></span>
+    </button>`).join("");
+  $("opts").querySelectorAll(".opt").forEach(b=>b.onclick=()=>selectOpt(b.dataset.k));
+
+  $("revealArea").innerHTML="";
+  const hb=$("hintBtn"); hb.classList.remove("hidden"); hb.disabled=false;
+  const ab=$("actionBtn"); ab.textContent="Jawab"; ab.disabled=true; ab.onclick=submitAnswer;
+}
+
+function selectOpt(k){
+  if(answered) return;
+  chosen=k;
+  $("opts").querySelectorAll(".opt").forEach(b=>b.classList.toggle("sel",b.dataset.k===k));
+  $("actionBtn").disabled=false;
+}
+
+function showHint(){
+  const q=deck[idx];
+  if($("hintArea")) return;
+  const div=document.createElement("div");
+  div.className="reveal"; div.id="hintArea";
+  div.innerHTML=`<div class="panel hint"><div class="t">💡 Petunjuk</div>${esc(q.hint||"Tidak ada petunjuk untuk soal ini.")}</div>`;
+  $("revealArea").appendChild(div);
+  $("hintBtn").disabled=true;
+}
+
+function submitAnswer(){
+  if(answered||!chosen) return;
+  answered=true;
+  const q=deck[idx];
+  const ok = chosen===q.answer;
+  answers[idx]={chosen,correct:ok};
+  $("opts").querySelectorAll(".opt").forEach(b=>{
+    b.disabled=true; b.classList.remove("sel");
+    const k=b.dataset.k, mk=b.querySelector(".mark");
+    if(k===q.answer){b.classList.add("correct");mk.textContent="✓";mk.style.color="var(--success)";}
+    else if(k===chosen){b.classList.add("wrong");mk.textContent="✗";mk.style.color="var(--danger)";}
+  });
+  $("hintBtn").disabled=true;
+  const cls=ok?"ok":"no";
+  const head=ok?"✓ Benar":"✗ Kurang tepat";
+  const ansTxt=q.choices.find(c=>c.label===q.answer);
+  let body = ok
+    ? `<div style="font-weight:600;margin-bottom:4px">Jawaban <b>${q.answer}</b> tepat.</div>${esc(q.explanation)}`
+    : `<div style="margin-bottom:4px">Jawaban benar: <b>${q.answer}. ${esc(ansTxt?ansTxt.text:"")}</b></div>${esc(q.explanation)}`;
+  let src = q.source ? `<div class="src">Sumber: ${esc(q.source)}</div>` : "";
+  const div=document.createElement("div");
+  div.className="reveal";
+  div.innerHTML=`<div class="panel ${cls}"><div class="t">${head}</div>${body}${src}</div>`;
+  $("revealArea").appendChild(div);
+  $("pfill").style.width = `${(idx+1)/deck.length*100}%`;
+  $("scoreText").textContent = `Skor ${answers.filter(a=>a&&a.correct).length}`;
+  const ab=$("actionBtn");
+  ab.disabled=false;
+  ab.textContent = idx+1<deck.length ? "Lanjut" : "Lihat Hasil";
+  ab.onclick = next;
+}
+
+function next(){
+  if(idx+1<deck.length){idx++;renderQ();window.scrollTo({top:0,behavior:"smooth"});}
+  else showResult();
+}
+
+function showResult(){
+  const total=deck.length;
+  const correct=answers.filter(a=>a&&a.correct).length;
+  const pct=Math.round(correct/total*100);
+  show("result");
+  $("ring").style.setProperty("--v",pct);
+  $("rPct").textContent=pct+"%";
+  $("rFrac").textContent=`${correct} dari ${total} benar`;
+  let msg,sub;
+  if(pct>=90){msg="Luar biasa! 🎯";sub="Penguasaan Dashboards & Reports kamu sangat solid — siap ujian.";}
+  else if(pct>=70){msg="Bagus! 👍";sub="Pemahaman kamu kuat. Tinjau kembali soal yang salah untuk menyempurnakan.";}
+  else if(pct>=50){msg="Lumayan 📚";sub="Dasarnya sudah ada. Fokus ke beda Sensor Reports & jenis Audit Logs.";}
+  else {msg="Terus berlatih 💪";sub="Pelajari lagi pembahasan di bawah, lalu ulangi quiz-nya.";}
+  $("rMsg").textContent=msg; $("rSub").textContent=sub;
+
+  const bk={};
+  deck.forEach((q,i)=>{bk[q.level]=bk[q.level]||{c:0,t:0};bk[q.level].t++;if(answers[i]&&answers[i].correct)bk[q.level].c++;});
+  $("rBreak").innerHTML=Object.keys(LEVELS).filter(l=>bk[l]).map(l=>{
+    const L=LEVELS[l],b=bk[l];
+    return `<div class="stat"><div class="ic" style="background:${b.c===b.t?'rgba(16,185,129,0.1)':L.bg};color:${L.color}">${ICONS[l]}</div><div class="n">${b.c}/${b.t}</div><div class="l">${L.label}</div></div>`;
+  }).join("");
+
+  $("review").innerHTML=deck.map((q,i)=>{
+    const a=answers[i]; const ok=a&&a.correct;
+    const ch=a?q.choices.find(c=>c.label===a.chosen):null;
+    const an=q.choices.find(c=>c.label===q.answer);
+    return `<div class="ri" style="border-left:3px solid ${ok?'var(--success)':'var(--danger)'}">
+      <div class="row" style="margin-bottom:9px;gap:8px">${levelBadge(q.level)}${topicBadge(q.topic)}
+        <span class="badge" style="margin-left:auto;background:${ok?'rgba(16,185,129,0.1)':'rgba(239,68,68,0.1)'};color:${ok?'var(--success)':'var(--danger)'}">${ok?'✓ Benar':'✗ Salah'}</span></div>
+      <div class="q">${i+1}. ${esc(q.question)}</div>
+      <div class="ans">
+        ${a?`<div><span class="l">Jawabanmu:</span> <b style="color:${ok?'var(--success)':'var(--danger)'}">${a.chosen}. ${esc(ch?ch.text:'')}</b></div>`:`<div class="l">Tidak dijawab</div>`}
+        ${!ok?`<div><span class="l">Kunci:</span> <b style="color:var(--success)">${q.answer}. ${esc(an?an.text:'')}</b></div>`:``}
+        <div style="margin-top:6px;color:var(--foreground-2)">${esc(q.explanation)}</div>
+        ${q.source?`<div class="src" style="margin-top:8px;font-size:12px;color:var(--muted);border-top:1px dashed var(--card-border);padding-top:7px">Sumber: ${esc(q.source)}</div>`:``}
+      </div></div>`;
+  }).join("");
+}
+
+function show(id){["home","quiz","result"].forEach(s=>$(s).classList.toggle("hidden",s!==id));window.scrollTo({top:0});}
+
+$("startBtn").onclick=()=>startQuiz();
+$("shuffleChk").onchange=e=>cfg.shuffle=e.target.checked;
+$("hintBtn").onclick=showHint;
+$("quitBtn").onclick=()=>{if(confirm("Keluar dari quiz? Progres akan hilang."))show("home");};
+$("restartBtn").onclick=()=>{buildHome();show("home");};
+$("retryWrong").onclick=()=>{
+  const wrong=deck.filter((q,i)=>!(answers[i]&&answers[i].correct));
+  if(!wrong.length){alert("Semua jawaban sudah benar! 🎉");return;}
+  startQuiz(wrong);
+};
+$("toggleReview").onclick=()=>{const r=$("review");const h=r.classList.toggle("hidden");$("toggleReview").textContent=h?"Tampilkan":"Sembunyikan";};
+
+document.addEventListener("keydown",e=>{
+  if($("quiz").classList.contains("hidden")) return;
+  const q=deck[idx];
+  const map={"1":0,"2":1,"3":2,"4":3,a:0,b:1,c:2,d:3};
+  const k=e.key.toLowerCase();
+  if(k in map && !answered){const ch=q.choices[map[k]];if(ch)selectOpt(ch.label);}
+  else if(e.key==="Enter"){const ab=$("actionBtn");if(!ab.disabled)ab.click();}
+  else if(k==="h" && !answered && !$("hintBtn").disabled)showHint();
+});
+
+buildHome();
+</script>
+</body>
+</html>
